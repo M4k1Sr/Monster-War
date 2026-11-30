@@ -109,6 +109,7 @@
     <ClCompile Include="Src\Object\Enemy\IceGeira\State\IceGeiraRoarState.cpp" />
     <ClCompile Include="Src\Object\Enemy\IceGeira\State\IceGeiraTornadoState.cpp" />
     <ClCompile Include="Src\Object\Enemy\IceGeira\State\IceGeiraWarpState.cpp" />
+    <ClCompile Include="Src\Object\Enemy\IceGeira\WeakPoint\WeakPoint.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Src\Application\resource.h" />
@@ -246,6 +247,7 @@
     <ClInclude Include="Src\Object\Enemy\IceGeira\State\IceGeiraRoarState.h" />
     <ClInclude Include="Src\Object\Enemy\IceGeira\State\IceGeiraTornadoState.h" />
     <ClInclude Include="Src\Object\Enemy\IceGeira\State\IceGeiraWarpState.h" />
+    <ClInclude Include="Src\Object\Enemy\IceGeira\WeakPoint\WeakPoint.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Src\Shader\Common\Pixel\ModelFog.hlsli" />

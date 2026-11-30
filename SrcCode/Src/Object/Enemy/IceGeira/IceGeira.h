@@ -1,4 +1,4 @@
-﻿
+﻿#pragma once
 #include "../../Common/CharacterBase/CharacterBase.h"
 
 #include "../../../Utility/Utility.h"
@@ -7,6 +7,8 @@
 
 #include "State/IceGeiraMoveState.h"
 #include "State/IceGeiraWarpState.h"
+
+#include "WeakPoint/WeakPoint.h"
 
 class IceGeira : public CharacterBase
 {
@@ -110,6 +112,13 @@ private:
 	// 上昇でプレイヤーの高さをどれだけ突き抜けるか
 	const float RISE_OVERSHOOT = 5000.0f;
 
+	// 弱点の数
+	static constexpr int WEAK_POINT_NUM = 3;
+	// 弱点1つが壊れるまでのヒット数
+	static constexpr int WEAK_POINT_HP = 2;
+	// 弱点の当たり判定の半径（穴の大きさに合わせて調整）
+	const float WEAK_POINT_RADIUS = 120.0f;
+
 #pragma endregion
 
 	// 状態定義
@@ -192,6 +201,8 @@ private:
 		currentYaw = 0.0f;
 		targetYaw = 0.0f;
 		trans.SetRotation(Quaternion::FromRotationY(currentYaw));
+
+		brokenCount = 0;
 
 		ChangeState(STATE::Move);
 	}
@@ -301,6 +312,21 @@ private:
 
 #pragma endregion 
 
+#pragma region 弱点
+
+	// 弱点
+	std::array<WeakPoint*, WEAK_POINT_NUM> weakPoints = {};
+	// 壊した弱点の数
+	int brokenCount = 0;
+
+	// 弱点に矢が当たった
+	void OnWeekPointHit(void);
+
+	// 弱点が壊れた
+	void OnWeekPointBroken(void);
+
+#pragma endregion
+
 #pragma region ダメージ・死亡
 
 	// ダメージ
@@ -321,7 +347,7 @@ private:
 	// プレイヤーの位置に体を向ける
 	void LookPitch(float pitch);
 	// 表示切り替え
-	void SetVisible(bool visible) { isVisible = visible; }
+	void SetVisible(bool visible);
 
 	// 氷柱を生成
 	void ShotIcePillar(void);

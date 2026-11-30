@@ -9,6 +9,7 @@
 #include "../../Common/CharacterBase/CharacterBase.h"
 
 #include "../../Common/Collider/CapsuleCollider.h"
+#include "../../Common/Collider/SphereCollider.h"
 
 #include "../../Common/PhysicsBody/PhysicsBody.h"
 #include "../../Common/MotionController/GroundMotionController.h"
@@ -25,6 +26,7 @@
 #include "State/IceGeiraTornadoState.h"
 #include "State/IceGeiraReactState.h"
 #include "State/IceGeiraDieState.h"
+
 
 
 void IceGeira::Load(void)
@@ -108,6 +110,32 @@ void IceGeira::Load(void)
 
 #pragma endregion
 
+#pragma region 弱点の生成
+
+	// 穴の場所：ボーン2本の間
+	const char* WEAK_FRAME_NAMES[WEAK_POINT_NUM][2] =
+	{
+		{ "Body_02", "Body_03" },	// 1つ目の穴
+		{ "Body_05", "Body_06" },	// 2つ目の穴
+		{ "Body_08", "Body_09" },	// 3つ目の穴
+	};
+
+	for (int i = 0; i < WEAK_POINT_NUM; i++)
+	{
+		weakPoints[i] = new WeakPoint(
+			trans,
+			WEAK_FRAME_NAMES[i][0],
+			WEAK_FRAME_NAMES[i][1],
+			WEAK_POINT_RADIUS,
+			WEAK_POINT_HP,
+			[&]() { OnWeekPointHit(); },
+			[&]() { OnWeekPointBroken(); }
+		);
+
+		AddChildActor(weakPoints[i]);
+	}
+
+#pragma endregion
 
 #pragma region 状態設定
 
@@ -174,22 +202,22 @@ void IceGeira::Load(void)
 		)
 	);
 
-	//// 攻撃(氷柱)状態
-	//AddState(
-	//	STATE::Attack,
-	//	new IceGeiraAttackState(
-	//		SHOT_NUM,
-	//		SHOT_INTERVAL,
-	//		ATTACK_WINDUP_FRAME,
-	//		ATTACK_RECOVERY_FRAME,
-	//		trans.pos,
-	//		playerPos,
-	//		[&](const Vector3& dir) { LookDir(dir); },
-	//		[&]() { ShotIcePillar(); },
-	//		[&]() { AnimePlay(ANIME_TYPE::Idle); },
-	//		[&]() { ChangeState(STATE::Warp); }
-	//	)
-	//);
+	// 攻撃(氷柱)状態
+	AddState(
+		STATE::Attack,
+		new IceGeiraAttackState(
+			SHOT_NUM,
+			SHOT_INTERVAL,
+			ATTACK_WINDUP_FRAME,
+			ATTACK_RECOVERY_FRAME,
+			trans.pos,
+			playerPos,
+			[&](const Vector3& dir) { LookDir(dir); },
+			[&]() { ShotIcePillar(); },
+			[&]() { AnimePlay(ANIME_TYPE::Idle); },
+			[&]() { ChangeState(STATE::Warp); }
+		)
+	);
 
 	//// 竜巻状態
 	//AddState(
@@ -254,7 +282,7 @@ void IceGeira::Load(void)
 
 void IceGeira::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const CollisionResult& result)
 {
-	// 消えてるうちはダメージ付与できない
+	// 消えている間は何もしない
 	if (!isVisible) { return; }
 
 	if (ownTag != COLLIDER_TAG::Enemy) { return; }
@@ -262,15 +290,15 @@ void IceGeira::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const
 	// 無敵中は無視
 	if (invincibleFrame > 0) { return; }
 
-	// プレイヤーの切り付け攻撃
-	if (other.GetTag() == COLLIDER_TAG::PlayerBow) {
-		Damage(20);
+	//// プレイヤーの切り付け攻撃
+	//if (other.GetTag() == COLLIDER_TAG::PlayerBow) {
+	//	Damage(20);
 
-		// ヒットストップ
-		TimeScale::GetIns().HitStop(3);
+	//	// ヒットストップ
+	//	TimeScale::GetIns().HitStop(3);
 
-		if (!IsDead()) { hitReact = true; }
-	}
+	//	if (!IsDead()) { hitReact = true; }
+	//}
 }
 
 void IceGeira::SubUpdate(void)
@@ -309,7 +337,7 @@ void IceGeira::SubDraw(void)
 {
 	DrawFormatString(500, 0, 0xffffff, "IceGeiraHP %d", hp);
 
-	// ===== デバッグ：周回ルートの可視化 =====
+	// 周回ルートの可視化
 	for (int i = 0; i < PATROL_POINT_NUM; i++)
 	{
 		const Vector3& now = routePoint[i];
@@ -373,10 +401,10 @@ void IceGeira::UpdateRotation(void)
 	while (currentYaw > DX_PI_F) { currentYaw -= DX_TWO_PI_F; }
 	while (currentYaw < -DX_PI_F) { currentYaw += DX_TWO_PI_F; }
 
-	// ===== 上下の傾き（pitch）=====
+	// 上下の傾き
 	float pitchDiff = targetPitch - currentPitch;
 
-	// 1フレームに傾けられる最大角度で制限（一定の速さで傾く）
+	// 1フレームに傾けられる最大角度で制限
 	const float maxPitch = PITCH_SPEED * GetTimeScale();
 	if (pitchDiff > maxPitch) { pitchDiff = maxPitch; }
 	if (pitchDiff < -maxPitch) { pitchDiff = -maxPitch; }
@@ -500,6 +528,27 @@ int IceGeira::FindFarthestRouteIndex(void)
 	return farthestIndex;
 }
 
+void IceGeira::OnWeekPointHit(void)
+{
+	// 全弱点のヒット数の合計でHPが0になるように減らす
+	const int damage = maxHp / (WEAK_POINT_NUM * WEAK_POINT_HP);
+	hp = (std::max)(0, hp - damage);
+
+	// 当たったら必ずひるむ
+	if (!IsDead()) { hitReact = true; }
+}
+
+void IceGeira::OnWeekPointBroken(void)
+{
+	brokenCount++;
+
+	// 全部壊したら撃破（端数でHPが残らないように0にする）
+	if (brokenCount >= WEAK_POINT_NUM)
+	{
+		hp = 0;
+	}
+}
+
 void IceGeira::Damage(int damage) {
 	// 死亡後・無敵中は受け付けない
 	if (IsDead() || invincibleFrame > 0) { return; }
@@ -537,6 +586,23 @@ void IceGeira::LookPitch(float pitch)
 	const float limit = DX_PI_F * 0.5f;
 
 	targetPitch = std::clamp(pitch, -limit, limit);
+}
+
+void IceGeira::SetVisible(bool visible)
+{
+	isVisible = visible;
+
+	// 見た目
+	SetIsDraw(visible);
+
+	// 体の判定（見えないボスに押し出されないように）
+	SetJudgeFlg(visible);
+
+	// 弱点の判定
+	for (WeakPoint* weakPoint : weakPoints)
+	{
+		if (weakPoint != nullptr) { weakPoint->SetActive(visible); }
+	}
 }
 
 void IceGeira::ShotIcePillar(void)
@@ -618,6 +684,10 @@ void IceGeira::OnWarpEnd(void)
 
 void IceGeira::OnReactEnd(void)
 {
+	isRising = false;
+
+	currentPitch = 0.0f;
+	targetPitch = 0.0f;
 
 	// ワープホールの位置を決める
 	holePos = trans.pos + trans.GetForward() * HOLE_DISTANCE;
