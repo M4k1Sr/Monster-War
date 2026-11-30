@@ -1,14 +1,17 @@
-#pragma once
-
+ï»¿
 #include "../../Common/CharacterBase/CharacterBase.h"
 
-#include <vector>
+#include "../../../Utility/Utility.h"
+
+#include <array>
 
 #include "State/IceGeiraMoveState.h"
+#include "State/IceGeiraWarpState.h"
 
 class IceGeira : public CharacterBase
 {
 public:
+
 	IceGeira(
 		const Vector3& pos,
 		const int initHp
@@ -32,64 +35,84 @@ public:
 
 	~IceGeira()override = default;
 
-	// “Ç‚İ‚İ
+	// èª­ã¿è¾¼ã¿
 	void Load(void)override;
 
-	// “–‚½‚è”»’è‚Ì’Ê’m
+	// å½“ãŸã‚Šåˆ¤å®šã®é€šçŸ¥
 	void OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const CollisionResult& result)override;
 
-	//À•W“n‚µ
+	//åº§æ¨™æ¸¡ã—
 	void SetPlayerPos(const Vector3* pos) { playerPos = pos; }
 
 private:
 
-#pragma region ’è”
+#pragma region å®šæ•°
 
-	// õ“G”ÍˆÍ
+	// ç´¢æ•µç¯„å›²
 	const float SEARCH_RANGE = 6000.0f;
 
-	// ƒ_ƒ[ƒW‚ğó‚¯‚½Û‚Ì–³“G—P—\ƒtƒŒ[ƒ€
+	// ãƒ€ãƒ¡ãƒ¼ã‚¸ã‚’å—ã‘ãŸéš›ã®ç„¡æ•µçŒ¶äºˆãƒ•ãƒ¬ãƒ¼ãƒ 
 	static constexpr int INVINCIBLE_FRAME_MAX = 30;
 
-	// ˆÚ“®‘¬“x
-	const float MOVE_SPEED = 10.0f;
-	// –Ú“I’n‚É“’…‚µ‚½‚Æ‚İ‚È‚·‹——£
+	// ç§»å‹•é€Ÿåº¦
+	float MOVE_SPEED = 10.0f;
+	// ç›®çš„åœ°ã«åˆ°ç€ã—ãŸã¨ã¿ãªã™è·é›¢
 	const float ARRIVE_RANGE = 100.0f;
 
-	// “oê‚Ì‰ŠúÀ•W
-	const Vector3 SPAWN_POS = Vector3(0.0f, 800.0f, -5000.0f);
-	// “oê‚Ì–Ú“I’n
-	const Vector3 ENTRY_POS = Vector3(0.0f, 800.0f, -1500.0f);
+	// ç™»å ´æ™‚ã®åº§æ¨™
+	const Vector3 SPAWN_POS = Vector3(0.0f, 1500.0f, -5000.0f);
+	const Vector3 ENTRY_POS = Vector3(0.0f, 1500.0f, -1500.0f);
 
-	// ƒvƒŒƒCƒ„[‚ğ’†S‚Éƒ|ƒCƒ“ƒg‚ª‚Ç‚ê‚¾‚¯—£‚ê‚Ä‚¢‚é‚©
+	// å‘¨å›ãƒ«ãƒ¼ãƒˆï¼ˆé•·æ–¹å½¢ã®4è§’ï¼‰
+	static constexpr int PATROL_POINT_NUM = 8;
+	// ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆã®é•·æ–¹å½¢ãƒ«ãƒ¼ãƒˆ
+	static constexpr float PATROL_HALF_X = 6000.0f;
+	static constexpr float PATROL_HALF_Z = 4000.0f;
+	static constexpr float PATROL_HEIGHT = 3000.0f;
+
+	// 1ãƒ•ãƒ¬ãƒ¼ãƒ ã§ç›®æ¨™è§’åº¦ã¸è¿‘ã¥ãå‰²åˆï¼ˆ0ã€œ1ï¼‰
+	static constexpr float ROTATE_LERP_RATE = 0.025f;
+
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã‚’ä¸­å¿ƒã«ãƒã‚¤ãƒ³ãƒˆãŒã©ã‚Œã ã‘é›¢ã‚Œã¦ã„ã‚‹ã‹
 	const float PATROL_DISTANCE = 4500;
 
-	// ƒvƒŒƒCƒ„[‚©‚ç—£‚ê‚½ˆÊ’u‚ÉoŒ»‚·‚é‹——£
-	const float WARP_DISTANCE = 2000.0f;
-	// oŒ»‚·‚é‚‚³
-	const float WARP_HEIGHT = 800.0f;
-	// Á‚¦‚Ä‚¢‚éŠÔ
-	const int VANISH_FRAME = 60;
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®ã©ã‚Œã ã‘ä¸‹ã«å‡ºç¾ã™ã‚‹ã‹
+	const float WARP_DEPTH = 1500.0f;
+	// å‡ºç¾ä½ç½®ã®æœ€ä½ã®é«˜ã•
+	const float WARP_MIN_HEIGHT = -500.0f;
+	// ãƒ›ãƒ¼ãƒ«ã«å…¥ã£ã¦ã‹ã‚‰æ¶ˆãˆã‚‹ã¾ã§
+	const int WARP_ENTER_FRAME = 30;
+	// æ¶ˆãˆã¦ã„ã‚‹æ™‚é–“
+	// äºˆå…†ã‚’å‡ºã—ã¦ã„ã‚‹æ™‚é–“
+	const int WARP_OMEN_FRAME = 120;	// æ¶ˆãˆã¦ã„ã‚‹æ™‚é–“
+	const int VANISH_FRAME = 120;
 
-	// 1‰ñ‚ÌUŒ‚‚ÅŒ‚‚Â•X’Œ‚Ì”
+	// 1å›ã®æ”»æ’ƒã§æ’ƒã¤æ°·æŸ±ã®æ•°
 	const int SHOT_NUM = 3;
-	// •X’Œ‚ğŒ‚‚ÂŠÔŠu
+	// æ°·æŸ±ã‚’æ’ƒã¤é–“éš”
 	const int SHOT_INTERVAL = 30;
-	// UŒ‚‚Ì—\’›‚Ì’·‚³
+	// æ”»æ’ƒã®äºˆå…†ã®é•·ã•
 	const int ATTACK_WINDUP_FRAME = 60;
-	// UŒ‚‚ÌŒãŒ„‚Ì’·‚³
+	// æ”»æ’ƒã®å¾Œéš™ã®é•·ã•
 	const int ATTACK_RECOVERY_FRAME = 60;
 
-	// —³Šª‚ğ”­¶‚³‚¹‚é’èˆÊ’u
+	// ç«œå·»ã‚’ç™ºç”Ÿã•ã›ã‚‹å®šä½ç½®
 	const Vector3 TORNADO_POS = Vector3(0.0f, 1200.0f, 0.0f);
-	// —³Šª‚Ì—­‚ß‚Ì’·‚³
+	// ç«œå·»ã®æºœã‚ã®é•·ã•
 	const int TORNADO_CHARGE_FRAME = 90;
-	// —³Šª‚ÌŒãŒ„‚Ì’·‚³
+	// ç«œå·»ã®å¾Œéš™ã®é•·ã•
 	const int TORNADO_RECOVERY_FRAME = 60;
+
+	const float HOLE_DISTANCE = 2000.0f;
+
+	const float PITCH_SPEED = Deg2Rad(6.0f);
+
+	// ä¸Šæ˜‡ã§ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®é«˜ã•ã‚’ã©ã‚Œã ã‘çªãæŠœã‘ã‚‹ã‹
+	const float RISE_OVERSHOOT = 5000.0f;
 
 #pragma endregion
 
-	// ó‘Ô’è‹`
+	// çŠ¶æ…‹å®šç¾©
 	enum class STATE
 	{
 		None = -1,
@@ -111,9 +134,9 @@ private:
 		Max
 	};
 
-#pragma region ƒAƒjƒ[ƒVƒ‡ƒ“ŠÖŒW’è‹`
+#pragma region ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³é–¢ä¿‚å®šç¾©
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“ƒ^ƒCƒv’è‹`
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚¿ã‚¤ãƒ—å®šç¾©
 	enum class ANIME_TYPE
 	{
 		None = -1,
@@ -131,125 +154,187 @@ private:
 		Max
 	};
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“Ä¶‘¬“xƒe[ƒuƒ‹
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³å†ç”Ÿé€Ÿåº¦ãƒ†ãƒ¼ãƒ–ãƒ«
 	float ANIME_SPEED_TABLE[(int)ANIME_TYPE::Max] =
 	{
 		0.5f,	// Damage
 		0.5f,	// Death
 		0.5f,	// Idle
-		0.5f,	// Swim
 		0.5f,	// Roar
+		0.5f,	// Swim
 	};
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“ƒ‹[ƒvÄ¶ƒtƒ‰ƒOƒe[ƒuƒ‹
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãƒ«ãƒ¼ãƒ—å†ç”Ÿãƒ•ãƒ©ã‚°ãƒ†ãƒ¼ãƒ–ãƒ«
 	const bool ANIME_LOOP_TABLE[(int)ANIME_TYPE::Max] =
 	{
 		false,	// Damage
 		false,	// Death
-		false,	// Roar
 		true,	// Idle
+		false,	// Roar
 		true,	// Swim
 	};
 
 #pragma endregion
 
-	// ‰Šú‰»ˆ—
+	// åˆæœŸåŒ–å‡¦ç†
 	void SubInit(void)override {
 
-		// ‰œ‚©‚ç“oê ¨ ’…‚¢‚½‚ç‘Ò‹@
+		//CreatePatrolRoute(ENTRY_POS);
+		
+		// å¥¥ã‹ã‚‰ç™»å ´ â†’ ç€ã„ãŸã‚‰å¾…æ©Ÿ
 		trans.pos = SPAWN_POS;
 		moveTarget = ENTRY_POS;
-		nextStateAfterMove = STATE::Idle;
+		nextStateAfterMove = STATE::Roar;
+		isPatrolling = false;
+		movePattern = IceGeiraMoveState::MOVE_PATTERN::Horizontal;
+
+		// ç™»å ´æ™‚ã®å‘ã
+		currentYaw = 0.0f;
+		targetYaw = 0.0f;
+		trans.SetRotation(Quaternion::FromRotationY(currentYaw));
 
 		ChangeState(STATE::Move);
 	}
 
 	void SubUpdate(void)override;
 
-	// ƒXƒLƒ“ƒƒbƒVƒ…—p‚Ì’¸“_ƒVƒF[ƒ_[iœ8–{‰e‹¿j‚ğg‚¤
+	// ã‚¹ã‚­ãƒ³ãƒ¡ãƒƒã‚·ãƒ¥ç”¨ã®é ‚ç‚¹ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ï¼ˆéª¨8æœ¬å½±éŸ¿ï¼‰ã‚’ä½¿ã†
 	SHADER_VERTEX_TYPE ShaderVertexType(void)const override { return SHADER_VERTEX_TYPE::Frame8; }
 
 	void SubDraw(void)override;
 
-#pragma region ó‚¯‚Æ‚éQÆ
+#pragma region å—ã‘ã¨ã‚‹å‚ç…§
 
-	//À•WQÆ
+	//åº§æ¨™å‚ç…§
 	const Vector3* playerPos;
 
-	// ƒ_ƒ[ƒW‚ğó‚¯‚½‚©”»’è
+	// ãƒ€ãƒ¡ãƒ¼ã‚¸ã‚’å—ã‘ãŸã‹åˆ¤å®š
 	bool hitReact;
 
-	// €–S‚µ‚½‚©
+	// æ­»äº¡ã—ãŸã‹
 	bool isDie;
 
-	// ’Ä—‚µI‚í‚Á‚½‚©
+	// å¢œè½ã—çµ‚ã‚ã£ãŸã‹
 	bool isFlyEnd;
 
 #pragma endregion
 
-#pragma region ó‘ÔŠÇ——p
+#pragma region çŠ¶æ…‹ç®¡ç†ç”¨
 
-	// Œ»İ‚ÌƒtƒF[ƒY(1 or 2)
+	// ä»Šå‘ã„ã¦ã„ã‚‹Yè»¸è§’åº¦ï¼ˆãƒ©ã‚¸ã‚¢ãƒ³ï¼‰
+	float currentYaw = 0.0f;
+	// å‘ããŸã„Yè»¸è§’åº¦ï¼ˆãƒ©ã‚¸ã‚¢ãƒ³ï¼‰
+	float targetYaw = 0.0f;
+
+	// ä»Šå‘ã„ã¦ã„ã‚‹Xè»¸è§’åº¦
+	float currentPitch = 0.0f;
+	// å‘ããŸã„Xè»¸è§’åº¦
+	float targetPitch = 0.0f;
+
+	// ç¾åœ¨ã®ãƒ•ã‚§ãƒ¼ã‚º(1 or 2)
 	int phase;
-	// Å‘åHP(‘æ2ƒtƒF[ƒY”»’è—p)
+	// æœ€å¤§HP(ç¬¬2ãƒ•ã‚§ãƒ¼ã‚ºåˆ¤å®šç”¨)
 	int maxHp;
-	// ‘æ2ƒtƒF[ƒYˆÚsƒŠƒNƒGƒXƒg
+	// ç¬¬2ãƒ•ã‚§ãƒ¼ã‚ºç§»è¡Œãƒªã‚¯ã‚¨ã‚¹ãƒˆ
 	bool isPhaseChange;
 
-	// ƒ‹[ƒg‚Ìƒ|ƒCƒ“ƒg
-	std::vector<Vector3> routePoint[4];
+	// ãƒ«ãƒ¼ãƒˆã®ãƒã‚¤ãƒ³ãƒˆ
+	std::array<Vector3, PATROL_POINT_NUM> routePoint;
 
-	// ¡Œü‚©‚Á‚Ä‚¢‚éƒ|ƒCƒ“ƒg
-	Vector3 routeIndex;
+	// ä»Šå‘ã‹ã£ã¦ã„ã‚‹ãƒã‚¤ãƒ³ãƒˆ
+	int routeIndex;
 
-	// ˆÚ“®‚Ì–Ú“I’n
+	// ç§»å‹•ã®ç›®çš„åœ°
 	Vector3 moveTarget;
-	// ˆÚ“®Œã‚É‘JˆÚ‚·‚éó‘Ô
+
+	// ç§»å‹•å¾Œã«é·ç§»ã™ã‚‹çŠ¶æ…‹
 	STATE nextStateAfterMove;
 
-	// ƒŠƒAƒNƒVƒ‡ƒ“‘O‚Ìó‘Ô
+	// ãƒªã‚¢ã‚¯ã‚·ãƒ§ãƒ³å‰ã®çŠ¶æ…‹
 	STATE prevState;
 
-	// •\¦‚·‚é‚©
+	// è¡¨ç¤ºã™ã‚‹ã‹
 	bool isVisible;
 
-	// ˆÚ“®‚·‚éƒ‹[ƒg‚Ìì¬
-	void CreatePatrolRoute(void);
+	// ãƒ‘ãƒˆãƒ­ãƒ¼ãƒ«ä¸­ã‹
+	bool isPatrolling;
+
+	// ãƒ¯ãƒ¼ãƒ—ã®ç›®çš„
+	IceGeiraWarpState::WARP_PURPOSE warpPurpose;
+
+	// ãƒ¯ãƒ¼ãƒ—ã®å‡ºç¾ä½ç½®
+	Vector3 warpPos;
+	// äºˆå…†ã‚’å‡ºã—ã¦ã„ã‚‹ã‹
+	bool isOmen = false;
+	// çªãä¸Šã’ï¼ˆä¸Šæ˜‡ï¼‰ä¸­ã‹
+	bool isRising = false;
+
+	// å‘ãã‚’ç›®æ¨™è§’åº¦ã¸ãªã‚ã‚‰ã‹ã«è¿‘ã¥ã‘ã‚‹
+	void UpdateRotation(void);
+
+	// ç§»å‹•ã™ã‚‹ãƒ«ãƒ¼ãƒˆã®ä½œæˆ
+	void CreatePatrolRoute(const Vector3 center);
+
+	// å‘¨å›é–‹å§‹
+	void StartPatrol(const Vector3 center);
+
+	// å‘¨å›ã®æ¬¡ã®è§’åº¦ã‚’ç›®æ¨™ç‚¹ã«ã™ã‚‹
+	void SetNextPatrolTarget(void);
+
+	// ä¸€ç•ªè¿‘ã„ãƒã‚¤ãƒ³ãƒˆã‚’æ¢ã™
+	int FindNearestRouteIndex(void);
 
 #pragma endregion
 
-#pragma region ƒ_ƒ[ƒWE€–S
+#pragma region ãƒ¯ãƒ¼ãƒ—ãƒ›ãƒ¼ãƒ«ç”¨
 
-	// ƒ_ƒ[ƒW
+	Vector3 holePos;
+
+	// ä¸Šæ˜‡ã®ç›®æ¨™ã®é«˜ã•
+	float riseTargetY = 0.0f;
+
+	// å‘¨å›é–‹å§‹ï¼ˆãƒ«ãƒ¼ãƒˆã¯å…ˆã«ä½œã£ã¦ãŠãã“ã¨ï¼‰
+	void StartPatrol(void);
+
+	// ä¸€ç•ªé ã„ãƒã‚¤ãƒ³ãƒˆã‚’æ¢ã™
+	int FindFarthestRouteIndex(void);
+
+#pragma endregion 
+
+#pragma region ãƒ€ãƒ¡ãƒ¼ã‚¸ãƒ»æ­»äº¡
+
+	// ãƒ€ãƒ¡ãƒ¼ã‚¸
 	void Damage(int damage);
 
-	// €–S‚µ‚½Û
+	// æ­»äº¡ã—ãŸéš›
 	void OnDeath(void)override;
 
 #pragma endregion
 
-#pragma region ƒXƒe[ƒg‚©‚çŒÄ‚ÔŠÖ”
+#pragma region ã‚¹ãƒ†ãƒ¼ãƒˆã‹ã‚‰å‘¼ã¶é–¢æ•°
 
-	// “®‚«‚Ìƒpƒ^[ƒ“
+	// å‹•ãã®ãƒ‘ã‚¿ãƒ¼ãƒ³
 	IceGeiraMoveState::MOVE_PATTERN movePattern;
 
-	// w’è•ûŒü‚ğŒü‚­
+	// æŒ‡å®šæ–¹å‘ã‚’å‘ã
 	void LookDir(const Vector3& dir);
-	// •\¦Ø‚è‘Ö‚¦
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®ä½ç½®ã«ä½“ã‚’å‘ã‘ã‚‹
+	void LookPitch(float pitch);
+	// è¡¨ç¤ºåˆ‡ã‚Šæ›¿ãˆ
 	void SetVisible(bool visible) { isVisible = visible; }
 
-	// •X’Œ‚ğ¶¬
+	// æ°·æŸ±ã‚’ç”Ÿæˆ
 	void ShotIcePillar(void);
-	// —³Šª‚ğ¶¬
+	// ç«œå·»ã‚’ç”Ÿæˆ
 	void SpawnTornado(void);
 
-	// Move“’…FnextStateAfterMove ‚Ö‘JˆÚ
+	// Moveåˆ°ç€æ™‚ï¼šnextStateAfterMove ã¸é·ç§»
 	void OnMoveArrive(void);
-	// RoarI—¹Fphase‚ğŒ©‚Ä–Ú“I’n‚ÆŸ‚Ìó‘Ô‚ğŒˆ‚ß‚ÄMove‚Ö
+	// Roarçµ‚äº†æ™‚ï¼šphaseã‚’è¦‹ã¦ç›®çš„åœ°ã¨æ¬¡ã®çŠ¶æ…‹ã‚’æ±ºã‚ã¦Moveã¸
 	void OnRoarEnd(void);
-	// WarpI—¹FƒvƒŒƒCƒ„[•t‹ß‚ğ–Ú“I’n‚É‚µ‚ÄMove‚Öi’…‚¢‚½‚çAttackj
+	// Warpçµ‚äº†æ™‚ï¼šãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ä»˜è¿‘ã‚’ç›®çš„åœ°ã«ã—ã¦Moveã¸ï¼ˆç€ã„ãŸã‚‰Attackï¼‰
 	void OnWarpEnd(void);
-	// ReactI—¹Fƒ{ƒX‚ÌŒü‚«‚©‚çÀ•W•ª—£‚ê‚½êŠ‚Éƒ[ƒvƒz[ƒ‹‚És‚­
+	// Reactçµ‚äº†æ™‚ï¼šãƒœã‚¹ã®å‘ãã‹ã‚‰åº§æ¨™åˆ†é›¢ã‚ŒãŸå ´æ‰€ã«ãƒ¯ãƒ¼ãƒ—ãƒ›ãƒ¼ãƒ«ã«è¡Œã
 	void OnReactEnd(void);
 #pragma endregion
 };

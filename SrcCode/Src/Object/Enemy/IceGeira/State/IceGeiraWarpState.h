@@ -4,24 +4,35 @@
 
 struct Vector3;
 
-// ワープ状態：ワープホールに入る → 消える → プレイヤーから一定距離の位置に出現
 class IceGeiraWarpState : public CharacterStateBase
 {
 public:
 
+	// ワープの目的
+	enum class WARP_PURPOSE {
+		ToRise,
+		ToPatrol,
+	};
+
 	IceGeiraWarpState(
-		float WARP_DISTANCE,
-		float WARP_HEIGHT,
+		float WARP_DEPTH,
+		float WARP_MIN_HEIGHT,
+		int ENTER_FRAME,
 		int VANISH_FRAME,
+		int OMEN_FRAME,
+		float RISE_OVERSHOOT,
 
 		Vector3& pos,
 		const Vector3* const& playerPos,
+		Vector3& warpPos,
+		bool& isOmen,
+		const WARP_PURPOSE& warpPurpose,
+		float& riseTargetY,
 
 		std::function<void(bool)> setVisible,
-
 		std::function<void(void)> playAnimeSwim,
-
-		std::function<void(void)> onWarpEnd
+		std::function<void(void)> onWarpEnd,
+		std::function<float(void)> getTimeScale
 	);
 
 	~IceGeiraWarpState()override = default;
@@ -50,14 +61,20 @@ private:
 		Exit,
 	};
 
-	// プレイヤーから離れた位置に出現する距離
-	const float WARP_DISTANCE;
+	// プレイヤーのどれだけ下に出現するか
+	const float WARP_DEPTH;
+	// 出現位置の最低の高さ（地面すれすれにならないように）
+	const float WARP_MIN_HEIGHT;
 
-	// 出現する高さ
-	const float WARP_HEIGHT;
-
+	// ホールに入ってから消えるまで
+	const int ENTER_FRAME;
 	// 消えている時間
 	const int VANISH_FRAME;
+	// 予兆を出している時間
+	const int OMEN_FRAME;
+
+	// 突き抜ける高さ
+	const float RISE_OVERSHOOT;
 
 #pragma endregion
 
@@ -65,18 +82,24 @@ private:
 
 	// 自身の座標
 	Vector3& pos;
-
 	// プレイヤーの座標
 	const Vector3* const& playerPos;
-
+	// 出現位置（IceGeiraと共有）
+	Vector3& warpPos;
+	// ターゲットの高さ
+	float& riseTargetY;
+	// 予兆を出しているか（IceGeiraと共有）
+	bool& isOmen;
+	// ワープの目的
+	const WARP_PURPOSE& warpPurpose;
 	// 表示/非表示を切り替える関数ポインタ
 	const std::function<void(bool)> setVisible;
-
 	// 泳ぐ(飛行)アニメーションの再生関数ポインタ
 	const std::function<void(void)> playAnimeSwim;
-
 	// ワープが終わったときに呼ぶ関数ポインタ
 	const std::function<void(void)> onWarpEnd;
+	// 時間倍率を取得する関数ポインタ
+	const std::function<float(void)> getTimeScale;
 
 #pragma endregion
 

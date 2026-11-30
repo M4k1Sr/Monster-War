@@ -28,7 +28,7 @@ void IceGeiraRoarState::Enter(void)
 
 void IceGeiraRoarState::Update(void)
 {
-	if (isAnimeEnd) {
+	if (isAnimeEnd()) {
 		changeStateMove();
 	}
 }

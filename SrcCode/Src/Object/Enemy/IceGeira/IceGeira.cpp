@@ -1,4 +1,4 @@
-#include "IceGeira.h"
+﻿#include "IceGeira.h"
 
 #include "../../../Application/Application.h"
 
@@ -30,72 +30,72 @@
 void IceGeira::Load(void)
 {
 
-#pragma region �I�u�W�F�N�g�ݒ�
+#pragma region オブジェクト設定
 
-	// ���I�I�u�W�F�N�g�Ƃ��Ă̏�����L���ɂ���
+	// 動的オブジェクトとしての処理を有効にする
 	SetColliderMobility(COLLIDER_MOBILITY::Movable);
 
-	// ���������̗L����
+	// 物理挙動の有効化
 	EnablePhysics();
 
-	//�d�͖���
+	//重力無効
 	GetPhysicsBody()->SetGravityEnabled(false);
 
-	// ��������
+	// 物理挙動
 	GetPhysicsBody()->SetMode(PhysicsBody::MotionMode::Character);
 
-	// �����蔻��ɂ�鉟���o����L���ɂ���
+	// 当たり判定による押し出しを有効にする
 	SetContactResponseEnabled(true);
 
-	// �����Փˎ��̏d����ݒ�
+	// 物理衝突時の重さを設定
 	GetPhysicsBody()->SetMass(500.0f);
 
-	// �ė����ɒ��˂����Ȃ�
+	// 墜落時に跳ねすぎない
 	GetPhysicsBody()->SetRestitution(0.2f);
 
-	// �ړ�����𐶐�
+	// 移動制御を生成
 	GroundMotionController* groundMotionController = new GroundMotionController();
 
-	// ���f���������ݒ�
+	// モデル制御情報を設定
 	groundMotionController->SetTransform(&trans);
-	// �ڒn����̎Q�Ɛ��ݒ�
+	// 接地判定の参照先を設定
 	groundMotionController->SetGroundedSource(&isGround);
-	// �����x��ݒ�
+	// 加速度を設定
 	groundMotionController->SetGroundAcceleration(2.0f);
 	groundMotionController->SetAirAcceleration(2.0f);
 
 #pragma endregion
 
 
-#pragma region ���f���ݒ�
+#pragma region モデル設定
 
-	// ���f���̓ǂݍ���
+	// モデルの読み込み
 	trans.LoadModel("Enemy/IceGeira");
 
-	// ���f���̃X�P�[���ݒ� 
+	// モデルのスケール設定 
 	trans.scale = 3;
 
-	// ���f���̒��S�_�̃Y���̕␳
+	// モデルの中心点のズレの補正
 	trans.centerDiff = Vector3(0.0f, 0.0f, 0.0f) * trans.scale;
 
-	// ���f���̊p�x�̃Y���̕␳
+	// モデルの角度のズレの補正
 	trans.SetLocalRotation(Quaternion::FromRotationY(Deg2Rad(180.0f)));
 
 #pragma endregion
 
 
-#pragma region �A�j���[�V�����ǂݍ���
+#pragma region アニメーション読み込み
 
-	// �A�j���[�V�����R���g���[���[�̐���
+	// アニメーションコントローラーの生成
 	CreateAnimationController();
 
-	// �A�j���[�V�����̓ǂݍ���
+	// アニメーションの読み込み
 	AddInFbxAnimation((int)ANIME_TYPE::Max, ANIME_SPEED_TABLE, ANIME_LOOP_TABLE);
 
 #pragma endregion
 
 
-#pragma region �R���C�_�[�̐���
+#pragma region コライダーの生成
 
 	AddCollider(
 		new CapsuleCollider(
@@ -109,9 +109,9 @@ void IceGeira::Load(void)
 #pragma endregion
 
 
-#pragma region ��Ԑݒ�
+#pragma region 状態設定
 
-	// �ҋ@���
+	// 待機状態
 	AddState(
 		STATE::Idle,
 		new IceGeiraIdleState(
@@ -123,7 +123,7 @@ void IceGeira::Load(void)
 		)
 	);
 
-	// �ړ����
+	// 移動状態
 	AddState(
 		STATE::Move,
 		new IceGeiraMoveState(
@@ -135,26 +135,35 @@ void IceGeira::Load(void)
 			[&](const Vector3& dir) { LookDir(dir); },
 			[&]() { AnimePlay(ANIME_TYPE::Swim); },
 			[&]() { OnMoveArrive(); },
+			[&]() { return GetTimeScale(); },
+			[&]() { return Vector3(std::sin(currentYaw), 0.0f, std::cos(currentYaw)); }
+		)
+	);
+
+	// ワープ状態
+	AddState(
+		STATE::Warp,
+		new IceGeiraWarpState(
+			WARP_DEPTH,
+			WARP_MIN_HEIGHT,
+			WARP_ENTER_FRAME,
+			VANISH_FRAME,
+			WARP_OMEN_FRAME, 
+			RISE_OVERSHOOT,
+			trans.pos,
+			playerPos,
+			warpPos,
+			isOmen,
+			warpPurpose,
+			riseTargetY,
+			[&](bool visible) { SetVisible(visible); },
+			[&]() { AnimePlay(ANIME_TYPE::Swim); },
+			[&]() { OnWarpEnd(); },
 			[&]() { return GetTimeScale(); }
 		)
 	);
 
-	//// ���[�v���
-	//AddState(
-	//	STATE::Warp,
-	//	new IceGeiraWarpState(
-	//		WARP_DISTANCE,
-	//		WARP_HEIGHT,
-	//		VANISH_FRAME,
-	//		trans.pos,
-	//		playerPos,
-	//		[&](bool visible) { SetVisible(visible); },
-	//		[&]() { AnimePlay(ANIME_TYPE::Swim); },
-	//		[&]() { OnWarpEnd(); }
-	//	)
-	//);
-
-	// �������я��
+	// おたけび状態
 	AddState(
 		STATE::Roar,
 		new IceGeiraRoarState(
@@ -165,7 +174,7 @@ void IceGeira::Load(void)
 		)
 	);
 
-	//// �U��(�X��)���
+	//// 攻撃(氷柱)状態
 	//AddState(
 	//	STATE::Attack,
 	//	new IceGeiraAttackState(
@@ -182,7 +191,7 @@ void IceGeira::Load(void)
 	//	)
 	//);
 
-	//// �������
+	//// 竜巻状態
 	//AddState(
 	//	STATE::Tornado,
 	//	new IceGeiraTornadoState(
@@ -194,19 +203,19 @@ void IceGeira::Load(void)
 	//	)
 	//);
 
-	//// ���A�N�V�������
-	//AddState(
-	//	STATE::React,
-	//	new IceGeiraReactState(
-	//		hitReact,
-	//		isDie,
-	//		[&]() { AnimePlay(ANIME_TYPE::Damage); },
-	//		std::bind(&IceGeira::IsAnimeEnd, this),
-	//		[&]() { ChangeState(prevState); }
-	//	)
-	//);
+	// リアクション状態
+	AddState(
+		STATE::React,
+		new IceGeiraReactState(
+			hitReact,
+			isDie,
+			[&]() { AnimePlay(ANIME_TYPE::Damage); },
+			std::bind(&IceGeira::IsAnimeEnd, this),
+			[&]() { OnReactEnd(); }
+		)
+	);
 
-	//// ���S(�ė�)���
+	//// 死亡(墜落)状態
 	//AddState(
 	//	STATE::Die,
 	//	new IceGeiraDieState(
@@ -219,18 +228,18 @@ void IceGeira::Load(void)
 	//	)
 	//);
 
-	//// ----- ���荞�݁F���A�N�V���� -----
-	//RegisterStateTransition(STATE::Idle, STATE::React);
-	//RegisterStateTransition(STATE::Move, STATE::React);
+	// ----- 割り込み：リアクション -----
+	RegisterStateTransition(STATE::Idle, STATE::React);
+	RegisterStateTransition(STATE::Move, STATE::React);
 	//RegisterStateTransition(STATE::Attack, STATE::React);
 	//RegisterStateTransition(STATE::Tornado, STATE::React);
 
-	//// ----- ���荞�݁F��2�t�F�[�Y�ڍs(��������) -----
-	//RegisterStateTransition(STATE::Move, STATE::Roar);
+	// ----- 割り込み：第2フェーズ移行(おたけび) -----
+	RegisterStateTransition(STATE::Move, STATE::Roar);
 	//RegisterStateTransition(STATE::Attack, STATE::Roar);
-	//RegisterStateTransition(STATE::Warp, STATE::Roar);
+	RegisterStateTransition(STATE::Warp, STATE::Roar);
 
-	//// ----- ���荞�݁F���S -----
+	//// ----- 割り込み：死亡 -----
 	//RegisterStateTransition(STATE::Idle, STATE::Die);
 	//RegisterStateTransition(STATE::Move, STATE::Die);
 	//RegisterStateTransition(STATE::Warp, STATE::Die);
@@ -245,16 +254,19 @@ void IceGeira::Load(void)
 
 void IceGeira::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const CollisionResult& result)
 {
+	// 消えてるうちはダメージ付与できない
+	if (!isVisible) { return; }
+
 	if (ownTag != COLLIDER_TAG::Enemy) { return; }
 
-	// ���G���͖���
+	// 無敵中は無視
 	if (invincibleFrame > 0) { return; }
 
-	// �v���C���[�̐؂�t���U��
+	// プレイヤーの切り付け攻撃
 	if (other.GetTag() == COLLIDER_TAG::PlayerBow) {
 		Damage(20);
 
-		// �q�b�g�X�g�b�v
+		// ヒットストップ
 		TimeScale::GetIns().HitStop(3);
 
 		if (!IsDead()) { hitReact = true; }
@@ -263,37 +275,233 @@ void IceGeira::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const
 
 void IceGeira::SubUpdate(void)
 {
-	// ���G�P�\�t���[������
+	// 生きている間は毎フレーム向きを更新
+	if (!isDie) { UpdateRotation(); }
+
+	// 無敵猶予フレーム処理
 	if (invincibleFrame > 0 && GetTimeScale() > 0.0f) { invincibleFrame--; }
 
-	// �����Ă���Ԃ͍������Œ�
-	if (!isDie) { trans.pos.y = 1500; }
+	//// 生きている間は高さを固定
+	//if (!isDie) { trans.pos.y = 1500; }
 
-	// ���S����
+	// 死亡判定
 	if (IsDead()) {
 
-		// ���S�����Ƃ��ė������邽�߂ɏd�͕t�^
+		// 死亡したとき墜落させるために重力付与
 		if (!isDie) { GetPhysicsBody()->SetGravityEnabled(true); }
 
 		OnDeath();
 		isDie = true;
 	}
 
-	// �f�o�b�O�p
+	// デバッグ用
 	if (CheckHitKey(KEY_INPUT_0)) {
 		Damage(200);
+	}
+
+	if (CheckHitKey(KEY_INPUT_1)) {
+		hitReact = true;
+		Damage(10);
 	}
 }
 
 void IceGeira::SubDraw(void)
 {
 	DrawFormatString(500, 0, 0xffffff, "IceGeiraHP %d", hp);
+
+	// ===== デバッグ：周回ルートの可視化 =====
+	for (int i = 0; i < PATROL_POINT_NUM; i++)
+	{
+		const Vector3& now = routePoint[i];
+		const Vector3& next = routePoint[(i + 1) % PATROL_POINT_NUM];
+
+		// 長方形の辺（黄色）
+		DrawLine3D(now.ToVECTOR(), next.ToVECTOR(), GetColor(255, 255, 0));
+
+		// 角の球：今向かっている角は赤、それ以外は水色
+		const unsigned int color = (isPatrolling && i == routeIndex)
+			? GetColor(255, 0, 0)
+			: GetColor(0, 200, 255);
+
+		DrawSphere3D(now.ToVECTOR(), 80.0f, 8, color, color, TRUE);
+
+		// 角の番号を画面に表示
+		const VECTOR screen = ConvWorldPosToScreenPos(now.ToVECTOR());
+		if (screen.z > 0.0f && screen.z < 1.0f)
+		{
+			DrawFormatString((int)screen.x, (int)screen.y, 0xffffff, "%d", i);
+		}
+	}
+
+	// ボスから今の目的地への線（白）
+	DrawLine3D(trans.pos.ToVECTOR(), moveTarget.ToVECTOR(), GetColor(255, 255, 255));
+
+	// ワープの予兆：出現位置に球と、上への線
+	if (isOmen)
+	{
+		DrawSphere3D(warpPos.ToVECTOR(), 150.0f, 12, GetColor(180, 0, 255), GetColor(180, 0, 255), TRUE);
+
+		const Vector3 top(warpPos.x, PATROL_HEIGHT, warpPos.z);
+		DrawLine3D(warpPos.ToVECTOR(), top.ToVECTOR(), GetColor(180, 0, 255));
+	}
+
+	// 状態の確認用
+	DrawFormatString(500, 20, 0xffffff, "patrol:%d  index:%d", isPatrolling, routeIndex);
 }
 
-#pragma region �_���[�W�֐�
+#pragma region ダメージ関数
+
+void IceGeira::UpdateRotation(void)
+{
+	// 目標までの差
+	float diff = targetYaw - currentYaw;
+
+	// 最短の向きで回るように、差を -π〜π に収める
+	while (diff > DX_PI_F) { diff -= DX_TWO_PI_F; }
+	while (diff < -DX_PI_F) { diff += DX_TWO_PI_F; }
+
+	// 1フレームに回れる最大角度（移動量 ÷ 半径 で円を描く角速度になる）
+	const float maxTurn = (MOVE_SPEED / 300.0f) * GetTimeScale();
+
+	// 差を最大角度までに制限して足す（一定の速さで回る）
+	if (diff > maxTurn) { diff = maxTurn; }
+	if (diff < -maxTurn) { diff = -maxTurn; }
+
+	currentYaw += diff;
+
+	// -π〜π に戻す
+	while (currentYaw > DX_PI_F) { currentYaw -= DX_TWO_PI_F; }
+	while (currentYaw < -DX_PI_F) { currentYaw += DX_TWO_PI_F; }
+
+	// ===== 上下の傾き（pitch）=====
+	float pitchDiff = targetPitch - currentPitch;
+
+	// 1フレームに傾けられる最大角度で制限（一定の速さで傾く）
+	const float maxPitch = PITCH_SPEED * GetTimeScale();
+	if (pitchDiff > maxPitch) { pitchDiff = maxPitch; }
+	if (pitchDiff < -maxPitch) { pitchDiff = -maxPitch; }
+
+	currentPitch += pitchDiff;
+
+	// X（傾き）→ Y（向き）の順に回す
+	trans.SetRotation(Quaternion::FromEulerXZY(Vector3(currentPitch, currentYaw, 0.0f)));
+
+	//trans.SetRotation(Quaternion::FromRotationY(currentYaw));
+}
+
+void IceGeira::CreatePatrolRoute(const Vector3 center)
+{
+	// 1点ごとの角度（8点なら45度ずつ）
+	const float step = DX_TWO_PI_F / PATROL_POINT_NUM;
+
+	// 前の4点と同じく「左奥」から始めるために-45度ずらす
+	const float startAngle = -DX_PI_F / 4.0f;
+
+	for (int i = 0; i < PATROL_POINT_NUM; i++)
+	{
+		// 角度が増えると +Z → +X → -Z の順（前と同じ時計回り）
+		const float angle = startAngle + step * i;
+
+		// LookDirの atan2(x, z) とそろえて、xにsin・zにcos
+		routePoint[i] = Vector3(
+			center.x + std::sin(angle) * PATROL_HALF_X,
+			PATROL_HEIGHT,
+			center.z + std::cos(angle) * PATROL_HALF_Z
+		);
+	}
+}
+void IceGeira::StartPatrol(const Vector3 center)
+{
+
+	// パトロールルートを生成
+	CreatePatrolRoute(center);
+
+	isPatrolling = true;
+
+	// 一番近い点の1つ手前にしておくと、SetNextPatrolTargetでその点が最初の目標になる
+	routeIndex = FindNearestRouteIndex();
+	
+	// 動きのパターン
+	movePattern = IceGeiraMoveState::MOVE_PATTERN::Horizontal;
+
+	SetNextPatrolTarget();
+
+	ChangeState(STATE::Move);
+}
+
+void IceGeira::SetNextPatrolTarget(void)
+{
+	// 次の角へ（3の次は0に戻る）
+	routeIndex = (routeIndex + 1) % PATROL_POINT_NUM;
+
+	// MoveStateは参照でこの変数を見ているので、代入するだけで目標が変わる
+	moveTarget = routePoint[routeIndex];
+}
+
+int IceGeira::FindNearestRouteIndex(void)
+{
+	int nearestIndex = 0;
+	float nearestDistSq = FLT_MAX;
+
+	for (int i = 0; i < PATROL_POINT_NUM; i++)
+	{
+		// 高さは無視して水平の距離だけで比べる
+		const float dx = routePoint[i].x - trans.pos.x;
+		const float dz = routePoint[i].z - trans.pos.z;
+		const float distSq = dx * dx + dz * dz;
+
+		if (distSq < nearestDistSq)
+		{
+			nearestDistSq = distSq;
+			nearestIndex = i;
+		}
+	}
+
+	return nearestIndex;
+}
+
+void IceGeira::StartPatrol(void)
+{
+	isPatrolling = true;
+
+	// 一番近い点の次から回り始める
+	routeIndex = FindNearestRouteIndex();
+
+	// 動きのパターン
+	movePattern = IceGeiraMoveState::MOVE_PATTERN::Horizontal;
+
+	SetNextPatrolTarget();
+
+	ChangeState(STATE::Move);
+}
+
+int IceGeira::FindFarthestRouteIndex(void)
+{
+	int farthestIndex = 0;
+	float farthestDistSq = -1.0f;
+
+	// 基準はプレイヤー（いなければ自分）
+	const Vector3 base = (playerPos != nullptr) ? *playerPos : trans.pos;
+
+	for (int i = 0; i < PATROL_POINT_NUM; i++)
+	{
+		// 高さは無視して水平の距離だけで比べる
+		const float dx = routePoint[i].x - base.x;
+		const float dz = routePoint[i].z - base.z;
+		const float distSq = dx * dx + dz * dz;
+
+		if (distSq > farthestDistSq)
+		{
+			farthestDistSq = distSq;
+			farthestIndex = i;
+		}
+	}
+
+	return farthestIndex;
+}
 
 void IceGeira::Damage(int damage) {
-	// ���S��E���G���͎󂯕t���Ȃ�
+	// 死亡後・無敵中は受け付けない
 	if (IsDead() || invincibleFrame > 0) { return; }
 
 	hp = (std::max)(0, hp - damage);
@@ -312,6 +520,23 @@ void IceGeira::OnDeath(void)
 
 void IceGeira::LookDir(const Vector3& dir)
 {
+	// 高さは無視して水平方向だけで向きを決める
+	const float x = dir.x;
+	const float z = dir.z;
+
+	// ほぼ長さ0のときは向きが決まらないので何もしない
+	if (x * x + z * z < 0.0001f) { return; }
+
+	// +Z方向を0度として、dirの方向へのY軸回転角を求める
+	targetYaw = std::atan2(x, z);
+}
+
+void IceGeira::LookPitch(float pitch)
+{
+	// 真上・真下を超えてのけぞらないように -90度〜90度 に収める
+	const float limit = DX_PI_F * 0.5f;
+
+	targetPitch = std::clamp(pitch, -limit, limit);
 }
 
 void IceGeira::ShotIcePillar(void)
@@ -324,12 +549,92 @@ void IceGeira::SpawnTornado(void)
 
 void IceGeira::OnMoveArrive(void)
 {
+	// 周回中：Stateは変えずに次の角へ
+	if (isPatrolling)
+	{
+		SetNextPatrolTarget();
+		return;
+	}
+
+	if (isRising)
+	{
+		isRising = false;
+
+		// プレイヤーを中心に周回ルートを作り直す
+		CreatePatrolRoute(playerPos != nullptr ? *playerPos : ENTRY_POS);
+
+		// プレイヤーから一番遠い点に出現させる
+		warpPos = routePoint[FindFarthestRouteIndex()];
+
+		// 次のワープは周回用
+		warpPurpose = IceGeiraWarpState::WARP_PURPOSE::ToPatrol;
+
+		ChangeState(STATE::Warp);
+		return;
+	}
+
+	// それ以外（登場・ホール）：予約しておいたStateへ
+	ChangeState(nextStateAfterMove);
 }
 
 void IceGeira::OnRoarEnd(void)
 {
+	// 最初の周回はデフォルトの位置
+	CreatePatrolRoute(ENTRY_POS);
+	StartPatrol();
 }
 
 void IceGeira::OnWarpEnd(void)
 {
+	// 突き上げ
+	if (warpPurpose == IceGeiraWarpState::WARP_PURPOSE::ToRise)
+	{
+		// 体を縦にする
+		LookPitch(-DX_PI_F * 0.5f);
+		currentPitch = targetPitch;
+
+		isRising = true;
+		isPatrolling = false;
+		movePattern = IceGeiraMoveState::MOVE_PATTERN::Vertical;
+
+		// 予兆の瞬間のプレイヤーの高さ＋少し上まで突き抜ける
+		moveTarget = Vector3(trans.pos.x, riseTargetY, trans.pos.z);
+
+		ChangeState(STATE::Move);
+		return;
+	}
+
+	// 消えている間に傾きが戻っていなくても、出現した瞬間は水平にしておく
+	currentPitch = 0.0f;
+	targetPitch = 0.0f;
+
+	// ルートは上昇の到着で作ってあるので、作り直さずに周回開始
+	StartPatrol();
+
+	// 最初の目標の方を向いた状態で出てくる（ぐるっと回るのが見えないように）
+	LookDir(moveTarget - trans.pos);
+	currentYaw = targetYaw;
+}
+
+void IceGeira::OnReactEnd(void)
+{
+
+	// ワープホールの位置を決める
+	holePos = trans.pos + trans.GetForward() * HOLE_DISTANCE;
+
+	// パトロールをやめる
+	isPatrolling = false;
+
+	// 移動目的地を変更。ホールにする
+	moveTarget = holePos;
+	movePattern = IceGeiraMoveState::MOVE_PATTERN::Horizontal;
+
+	// 次のワープは突き上げ用
+	warpPurpose = IceGeiraWarpState::WARP_PURPOSE::ToRise;
+
+	// 着いたらワープ
+	nextStateAfterMove = STATE::Warp;
+
+	// 移動
+	ChangeState(STATE::Move);
 }

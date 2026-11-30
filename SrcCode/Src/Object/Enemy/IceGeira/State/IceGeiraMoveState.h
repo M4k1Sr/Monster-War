@@ -29,7 +29,9 @@ public:
 
 		std::function<void(void)> onArrive,
 
-		std::function<float(void)> getTimeScale
+		std::function<float(void)> getTimeScale,
+
+		std::function<Vector3(void)> getForward
 	);
 
 	~IceGeiraMoveState()override = default;
@@ -75,6 +77,10 @@ private:
 
 	// 時間倍率を呼ぶ関数ポインタ
 	const std::function<float(void)> getTimeScale;
+
+	// 現在の前方向を呼ぶ関数ポインタ
+	const std::function<Vector3(void)> getForward;
+
 
 #pragma endregion
 

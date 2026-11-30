@@ -13,7 +13,8 @@ IceGeiraMoveState::IceGeiraMoveState(
 	std::function<void(const Vector3&)> lookDir,
 	std::function<void(void)> playAnimeSwim,
 	std::function<void(void)> onArrive,
-	std::function<float(void)> getTimeScale
+	std::function<float(void)> getTimeScale,
+	std::function<Vector3(void)> getForward
 ) :
 	MOVE_SPEED(MOVE_SPEED),
 	ARRIVE_RANGE(ARRIVE_RANGE),
@@ -23,7 +24,8 @@ IceGeiraMoveState::IceGeiraMoveState(
 	lookDir(lookDir),
 	playAnimeSwim(playAnimeSwim),
 	onArrive(onArrive),
-	getTimeScale(getTimeScale)
+	getTimeScale(getTimeScale),
+	getForward(getForward)
 {
 }
 
@@ -74,21 +76,24 @@ void IceGeiraMoveState::UpdateHorizontal(void)
 	// 1フレームの移動量
 	const float step = MOVE_SPEED * getTimeScale();
 
-	// ターゲット位置まで移動
-	if (len > step)
-	{
-		// まだ遠い：進行方向に移動量分だけ進む
-		pos += dir * step;
-	}
-	else
-	{
-		// 次のフレームで追い越す距離：ピッタリ合わせる（スナップ）
-		pos.x = moveTarget.x;
-		pos.z = moveTarget.z;
-	}
-
 	// 進行方向を向く
 	lookDir(dir);
+
+	// 前方方向に移動量分だけ進む
+	pos += getForward() * step;
+
+	//// ターゲット位置まで移動
+	//if (len > step)
+	//{
+	//	// まだ遠い：進行方向に移動量分だけ進む
+	//	pos += getForward() * step;
+	//}
+	////else
+	////{
+	////	// 次のフレームで追い越す距離：ピッタリ合わせる（スナップ）
+	////	pos.x = moveTarget.x;
+	////	pos.z = moveTarget.z;
+	////}
 	
 }
 
@@ -103,7 +108,6 @@ void IceGeiraMoveState::UpdateVertical(void)
 	float lenSq = dir.y * dir.y;
 	if (lenSq < 0.0001f)
 	{
-		onArrive();
 		return;
 	}
 
@@ -113,17 +117,17 @@ void IceGeiraMoveState::UpdateVertical(void)
 	dir = dir / len;
 
 	// 1フレームの移動量
-	const float step = MOVE_SPEED * getTimeScale();
+	const float step = MOVE_SPEED * 3.0f * getTimeScale();
 
 	// ターゲット位置まで移動
 	if (len > step)
 	{
-		// まだ遠い：進行方向に移動量分だけ進む
+		// まだ遠い
 		pos += dir * step;
 	}
 	else
 	{
-		// 次のフレームで追い越す距離：ピッタリ合わせる（スナップ）
+		// 次のフレームで追い越す距離
 		pos.y = moveTarget.y;
 	}
 

@@ -5,32 +5,38 @@ IceGeiraReactState::IceGeiraReactState(
 	const bool& isDie,
 	std::function<void(void)> playAnimeDamage,
 	std::function<bool(void)> isAnimeEnd,
-	std::function<void(void)> returnPrevState
+	std::function<void(void)> onReactEnd
 ) :
 	hitReact(hitReact),
 	isDie(isDie),
 	playAnimeDamage(playAnimeDamage),
 	isAnimeEnd(isAnimeEnd),
-	returnPrevState(returnPrevState)
+	onReactEnd(onReactEnd)
 {
 }
 
 void IceGeiraReactState::OwnStateConditionUpdate(void)
 {
-	// TODO
+	if (hitReact && !isDie) {
+		OwnChangeState();
+	}
 }
 
 void IceGeiraReactState::Enter(void)
 {
-	// TODO
+	hitReact = false;
+
+	playAnimeDamage();
 }
 
 void IceGeiraReactState::Update(void)
 {
-	// TODO
+	if (isAnimeEnd()) {
+		onReactEnd();
+	}
 }
 
 void IceGeiraReactState::Exit(void)
 {
-	// TODO
+	hitReact = false;
 }

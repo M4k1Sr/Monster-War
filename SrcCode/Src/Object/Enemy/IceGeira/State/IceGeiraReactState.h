@@ -15,7 +15,7 @@ public:
 		std::function<void(void)> playAnimeDamage,
 		std::function<bool(void)> isAnimeEnd,
 
-		std::function<void(void)> returnPrevState
+		std::function<void(void)> onReactEnd
 	);
 
 	~IceGeiraReactState()override = default;
@@ -46,8 +46,8 @@ private:
 	// アニメーションが終わったかを返す関数ポインタ
 	const std::function<bool(void)> isAnimeEnd;
 
-	// 直前の状態に戻す関数ポインタ
-	const std::function<void(void)> returnPrevState;
+	// リアクションが終わった関数ポインタ
+	const std::function<void(void)> onReactEnd;
 
 #pragma endregion
 };
