@@ -46,8 +46,8 @@ void IceGeira::Load(void)
 	// 物理挙動
 	GetPhysicsBody()->SetMode(PhysicsBody::MotionMode::Character);
 
-	// 当たり判定による押し出しを有効にする
-	SetContactResponseEnabled(true);
+	// 当たり判定による押し出しを無効にする
+	SetContactResponseEnabled(false);
 
 	// 物理衝突時の重さを設定
 	GetPhysicsBody()->SetMass(500.0f);
@@ -99,14 +99,16 @@ void IceGeira::Load(void)
 
 #pragma region コライダーの生成
 
+	// 体の当たり判定：頭から尻尾まで沿う細長いカプセル
+	// （着地と接触ダメージ用。矢は素通りさせるので弱点を覆っていてもよい）
 	AddCollider(
 		new CapsuleCollider(
 			COLLIDER_TAG::Enemy,
-			Vector3(0.0f, 0.0f, 60.0f) * trans.scale,
-			Vector3(0.0f, 0.0f, -60.0f) * trans.scale,
-			25.0f * trans.scale.MaxElementF()
+			Vector3(0.0f, BODY_COLL_OFFSET_Y, BODY_COLL_FRONT_Z) * trans.scale,
+			Vector3(0.0f, BODY_COLL_OFFSET_Y, BODY_COLL_BACK_Z) * trans.scale,
+			BODY_COLL_RADIUS * trans.scale.MaxElementF()
 		)
-	);
+	); 
 
 #pragma endregion
 
@@ -243,18 +245,18 @@ void IceGeira::Load(void)
 		)
 	);
 
-	//// 死亡(墜落)状態
-	//AddState(
-	//	STATE::Die,
-	//	new IceGeiraDieState(
-	//		isDie,
-	//		isFlyEnd,
-	//		isGround,
-	//		[&](bool enabled) { GetPhysicsBody()->SetGravityEnabled(enabled); },
-	//		[&]() { AnimePlay(ANIME_TYPE::Death); },
-	//		std::bind(&IceGeira::IsAnimeEnd, this)
-	//	)
-	//);
+	// 死亡(墜落)状態
+	AddState(
+		STATE::Die,
+		new IceGeiraDieState(
+			isDie,
+			isFlyEnd,
+			isGround,
+			[&](bool enabled) { GetPhysicsBody()->SetGravityEnabled(enabled); },
+			[&]() { AnimePlay(ANIME_TYPE::Death); },
+			std::bind(&IceGeira::IsAnimeEnd, this)
+		)
+	);
 
 	// ----- 割り込み：リアクション -----
 	RegisterStateTransition(STATE::Idle, STATE::React);
@@ -267,14 +269,14 @@ void IceGeira::Load(void)
 	//RegisterStateTransition(STATE::Attack, STATE::Roar);
 	RegisterStateTransition(STATE::Warp, STATE::Roar);
 
-	//// ----- 割り込み：死亡 -----
-	//RegisterStateTransition(STATE::Idle, STATE::Die);
-	//RegisterStateTransition(STATE::Move, STATE::Die);
-	//RegisterStateTransition(STATE::Warp, STATE::Die);
-	//RegisterStateTransition(STATE::Roar, STATE::Die);
+	// ----- 割り込み：死亡 -----
+	RegisterStateTransition(STATE::Idle, STATE::Die);
+	RegisterStateTransition(STATE::Move, STATE::Die);
+	RegisterStateTransition(STATE::Warp, STATE::Die);
+	RegisterStateTransition(STATE::Roar, STATE::Die);
 	//RegisterStateTransition(STATE::Attack, STATE::Die);
 	//RegisterStateTransition(STATE::Tornado, STATE::Die);
-	//RegisterStateTransition(STATE::React, STATE::Die);
+	RegisterStateTransition(STATE::React, STATE::Die);
 
 #pragma endregion
 
@@ -309,14 +311,14 @@ void IceGeira::SubUpdate(void)
 	// 無敵猶予フレーム処理
 	if (invincibleFrame > 0 && GetTimeScale() > 0.0f) { invincibleFrame--; }
 
-	//// 生きている間は高さを固定
-	//if (!isDie) { trans.pos.y = 1500; }
-
 	// 死亡判定
 	if (IsDead()) {
 
 		// 死亡したとき墜落させるために重力付与
 		if (!isDie) { GetPhysicsBody()->SetGravityEnabled(true); }
+
+		// 当たり判定による押し出しを有効にする
+		SetContactResponseEnabled(true);
 
 		OnDeath();
 		isDie = true;
@@ -562,8 +564,11 @@ void IceGeira::Damage(int damage) {
 
 void IceGeira::OnDeath(void)
 {
-	if (isFlyEnd) {
+	// 墜落し終わっていて、まだ遷移を呼んでいないときだけ
+	if (isFlyEnd && !isClearRequested)
+	{
 		SceneManager::GetIns().ChangeSceneFade(SCENE_ID::GameClear);
+		isClearRequested = true;
 	}
 }
 

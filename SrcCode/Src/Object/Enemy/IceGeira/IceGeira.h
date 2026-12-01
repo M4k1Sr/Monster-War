@@ -119,6 +119,16 @@ private:
 	// 弱点の当たり判定の半径（穴の大きさに合わせて調整）
 	const float WEAK_POINT_RADIUS = 120.0f;
 
+	// 体の当たり判定（モデルのスケールを掛ける前の値）
+	// 頭側の端（Z）
+	const float BODY_COLL_FRONT_Z = 150.0f;
+	// 尻尾側の端（Z）
+	const float BODY_COLL_BACK_Z = -600.0f;
+	// 体の中心の高さのずれ（Y）
+	const float BODY_COLL_OFFSET_Y = 0.0f;
+	// 胴体の太さ（半径）
+	const float BODY_COLL_RADIUS = 50.0f;
+
 #pragma endregion
 
 	// 状態定義
@@ -203,6 +213,8 @@ private:
 		trans.SetRotation(Quaternion::FromRotationY(currentYaw));
 
 		brokenCount = 0;
+
+		isClearRequested = false;
 
 		ChangeState(STATE::Move);
 	}
@@ -334,6 +346,9 @@ private:
 
 	// 死亡した際
 	void OnDeath(void)override;
+
+	// ゲームクリアリクエスト
+	bool isClearRequested;
 
 #pragma endregion
 

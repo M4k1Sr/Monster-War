@@ -1,5 +1,8 @@
-#include "WeakPoint.h"
+﻿#include "WeakPoint.h"
 
+#include <cmath>
+
+#include "../../../Common/Collider/ColliderBase.h"
 #include "../../../Common/Collider/SphereCollider.h"
 
 WeakPoint::WeakPoint(
@@ -30,20 +33,20 @@ WeakPoint::WeakPoint(
 
 void WeakPoint::Load(void)
 {
-	// �����I�u�W�F�N�g�Ƃ��Ĉ���
+	// 動くオブジェクトとして扱う
 	SetColliderMobility(COLLIDER_MOBILITY::Movable);
 
-	// �����o���͂��Ȃ��i���肾���j
+	// 押し出しはしない（判定だけ）
 	SetContactResponseEnabled(false);
 
-	// ��_�̓����蔻��i�ʒu�� trans.pos ���̂��́j
+	// 弱点の当たり判定（位置は trans.pos そのもの）
 	collider = new SphereCollider(COLLIDER_TAG::EnemyWeak, RADIUS);
 	AddCollider(collider);
 }
 
 void WeakPoint::SubInit(void)
 {
-	// �{�X�̃��f�����ǂݍ��܂ꂽ��Ȃ̂ŁA�����Ŗ��O����{�[���ԍ������
+	// ボスのモデルが読み込まれた後なので、ここで名前からボーン番号を取る
 	frameA = MV1SearchFrame(ownerTrans.model, FRAME_NAME_A.c_str());
 	frameB = MV1SearchFrame(ownerTrans.model, FRAME_NAME_B.c_str());
 
@@ -54,19 +57,19 @@ void WeakPoint::SubInit(void)
 
 	UpdateJudge();
 
-	// �ŏ��̃t���[�����琳�����ʒu�ɂ���悤��
+	// 最初のフレームから正しい位置にいるように
 	SubUpdate();
 }
 
 void WeakPoint::SubUpdate(void)
 {
-	// �A���q�b�g�h�~�̃J�E���g�����炷�i�X���[���͂������j
+	// 連続ヒット防止のカウントを減らす（スロー中はゆっくり）
 	if (hitCooldown > 0.0f) { hitCooldown -= GetTimeScale(); }
 
-	// �{�[����������Ȃ���Γ������Ȃ�
+	// ボーンが見つからなければ動かさない
 	if (frameA < 0 || frameB < 0) { return; }
 
-	// �{�[��2�{�̃��[���h���W�̒��_�ɒu��
+	// ボーン2本のワールド座標の中点に置く
 	const Vector3 posA = MV1GetFramePosition(ownerTrans.model, frameA);
 	const Vector3 posB = MV1GetFramePosition(ownerTrans.model, frameB);
 
@@ -75,22 +78,25 @@ void WeakPoint::SubUpdate(void)
 
 void WeakPoint::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const CollisionResult& result)
 {
-	// �������E��ꂽ��͉������Ȃ�
+	// 無効中・壊れた後は何もしない
 	if (!isActive || isBroken) { return; }
 
-	// ��ȊO�͖���
+	// 矢以外は無視
 	if (other.GetTag() != COLLIDER_TAG::PlayerBow) { return; }
 
-	// ��������t���[�������ē������Ă�1�񕪂ɂ���
+	// 穴を通ってきた矢だけ当たり（横から肉を撃っても効かない）
+	if (!IsHitThroughHole(other)) { return; }
+
+	// 同じ矢が数フレーム続けて当たっても1回分にする
 	if (hitCooldown > 0.0f) { return; }
 	hitCooldown = HIT_COOLDOWN_FRAME;
 
 	hp--;
 
-	// �{�X�Ƀq�b�g��m�点��i�Ђ�݁EHP�\���p�j
+	// ボスにヒットを知らせる（ひるみ・HP表示用）
 	if (onHit) { onHit(); }
 
-	// ��ꂽ
+	// 壊れた
 	if (hp <= 0)
 	{
 		isBroken = true;
@@ -116,19 +122,77 @@ void WeakPoint::Revive(void)
 
 void WeakPoint::UpdateJudge(void)
 {
-	// �����Ă��āA���Ă��Ȃ��Ƃ�����������
+	// 見えていて、壊れていないときだけ当たる
 	SetJudgeFlg(isActive && !isBroken);
 }
 
+Vector3 WeakPoint::GetFrameAxis(const Vector3& localAxis) const
+{
+	// ボス本体の回転（向き・傾き）で軸を回す
+	// ボーンの向きはモデル次第で穴とずれることがあるので、本体の向きを使う
+	const Vector3 dir = ownerTrans.VTrans(localAxis);
+
+	const float lenSq = dir.LengthSq();
+	if (lenSq < 0.0001f) { return Vector3(); }
+
+	return dir / std::sqrt(lenSq);
+}
+
+bool WeakPoint::IsHitThroughHole(const ColliderBase& other) const
+{
+	// 矢がこのフレームで進んだ向き（今の位置 − 1フレーム前の位置）
+	Vector3 arrowDir = other.GetPos() - other.GetPrevPos();
+
+	// ほぼ止まっていて向きが分からないときは、当たりにしておく（判定できずに無敵になるよりまし）
+	const float arrowLenSq = arrowDir.LengthSq();
+	if (arrowLenSq < 0.0001f) { return true; }
+
+	arrowDir = arrowDir / std::sqrt(arrowLenSq);
+
+	// 穴の向き（取れなければ当たりにしておく）
+	const Vector3 holeDir = GetFrameAxis(HOLE_LOCAL_AXIS);
+	if (holeDir.LengthSq() < 0.0001f) { return true; }
+
+	// 向きの近さ（1で同じ向き、0で直角、-1で逆向き）
+	const float dot = arrowDir.x * holeDir.x + arrowDir.y * holeDir.y + arrowDir.z * holeDir.z;
+
+	// デバッグ表示用に記録
+	debugDot = dot;
+
+	// 表からでも裏からでも、穴に沿って入ってきたら当たり
+	return std::fabs(dot) >= HIT_COS;
+}
 void WeakPoint::SubDraw(void)
 {
-	// ===== �f�o�b�O�F��_�̉��� =====
+	// ===== デバッグ：弱点の可視化 =====
 	if (isBroken || !isActive) { return; }
 
-	// �c��HP�ŐF��ς���i���^���F���F�A�c��1�F�ԁj
+	// 残りHPで色を変える（満タン：水色、残り1：赤）
 	const unsigned int color = (hp >= MAX_HP)
 		? GetColor(0, 255, 255)
 		: GetColor(255, 60, 60);
 
 	DrawSphere3D(trans.pos.ToVECTOR(), RADIUS, 12, color, color, FALSE);
+
+	// ===== デバッグ：ボーンの軸（穴の向きを決める用）=====
+	if (DEBUG_DRAW_AXIS)
+	{
+		const float AXIS_LENGTH = 300.0f;
+		const VECTOR center = trans.pos.ToVECTOR();
+
+		const Vector3 axisX = GetFrameAxis(Vector3(1.0f, 0.0f, 0.0f)) * AXIS_LENGTH;
+		const Vector3 axisY = GetFrameAxis(Vector3(0.0f, 1.0f, 0.0f)) * AXIS_LENGTH;
+		const Vector3 axisZ = GetFrameAxis(Vector3(0.0f, 0.0f, 1.0f)) * AXIS_LENGTH;
+
+		DrawLine3D(center, (trans.pos + axisX).ToVECTOR(), GetColor(255, 0, 0));	// X：赤
+		DrawLine3D(center, (trans.pos + axisY).ToVECTOR(), GetColor(0, 255, 0));	// Y：緑
+		DrawLine3D(center, (trans.pos + axisZ).ToVECTOR(), GetColor(0, 0, 255));	// Z：青
+	}
+
+	// 最後に当たった矢の内積を、弱点の位置に表示
+	const VECTOR screen = ConvWorldPosToScreenPos(trans.pos.ToVECTOR());
+	if (screen.z > 0.0f && screen.z < 1.0f)
+	{
+		DrawFormatString((int)screen.x, (int)screen.y, 0xffffff, "dot:%.2f", debugDot);
+	}
 }

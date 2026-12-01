@@ -19,20 +19,33 @@ IceGeiraDieState::IceGeiraDieState(
 
 void IceGeiraDieState::OwnStateConditionUpdate(void)
 {
-	// TODO
+	// 死亡したら、どのStateからでも割り込んで死亡状態へ
+	if (isDie) {
+		OwnChangeState();
+	}
 }
 
 void IceGeiraDieState::Enter(void)
 {
-	// TODO
+	// 墜落させるために重力を付ける
+	setGravityEnabled(true);
+
+	// やられアニメ
+	playAnimeDeath();
 }
 
 void IceGeiraDieState::Update(void)
 {
-	// TODO
+	// すでに墜落し終わっていれば何もしない
+	if (isFlyEnd) { return; }
+
+	// 地面に着いたら墜落終了（ここでGameClearへの合図になる）
+	if (isGround) {
+		isFlyEnd = true;
+	}
 }
 
 void IceGeiraDieState::Exit(void)
 {
-	// TODO
+	// 死亡状態から抜けることはないので何もしない
 }

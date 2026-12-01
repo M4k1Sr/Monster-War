@@ -57,6 +57,16 @@ private:
 	// 壊れるまでのヒット数
 	const int MAX_HP;
 
+	// 穴が開いている向き（ボーンのローカル軸）
+	// デバッグ表示で穴を貫いている色を見て決める：赤=X、緑=Y、青=Z
+	const Vector3 HOLE_LOCAL_AXIS = Vector3(0.0f, 1.0f, 0.0f);
+
+	// 穴の向きとどれくらいずれていても当たりにするか（cos。0.7で約45度まで）
+	static constexpr float HIT_COS = 0.55f;
+
+	// ボーンの軸を表示するか（向きを決めたらfalseに）
+	static constexpr bool DEBUG_DRAW_AXIS = true;
+
 #pragma endregion
 
 #pragma region 受け取る参照変数・関数
@@ -91,6 +101,8 @@ private:
 	// 当たり判定
 	SphereCollider* collider;
 
+	mutable float debugDot = 0.0f;
+
 	// 初期化
 	void SubInit(void)override;
 	// 更新
@@ -100,4 +112,10 @@ private:
 
 	// 判定の有効/無効を今の状態に合わせる
 	void UpdateJudge(void);
+
+	// ボーンのローカル軸を、ワールドの向き（長さ1）にして返す
+	Vector3 GetFrameAxis(const Vector3& localAxis)const;
+
+	// 矢が穴の向きに沿って飛んできたか
+	bool IsHitThroughHole(const ColliderBase& other)const;
 };
