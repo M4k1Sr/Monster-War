@@ -10,6 +10,9 @@
 
 #include "WeakPoint/WeakPoint.h"
 
+class IceGeiraIcicle;
+class IceGeiraTornado;
+
 class IceGeira : public CharacterBase
 {
 public:
@@ -84,26 +87,78 @@ private:
 	const float WARP_MIN_HEIGHT = -500.0f;
 	// ホールに入ってから消えるまで
 	const int WARP_ENTER_FRAME = 30;
+
 	// 消えている時間
 	// 予兆を出している時間
-	const int WARP_OMEN_FRAME = 120;	// 消えている時間
+	const int WARP_OMEN_FRAME = 120;
 	const int VANISH_FRAME = 120;
 
 	// 1回の攻撃で撃つ氷柱の数
-	const int SHOT_NUM = 3;
+	const int SHOT_NUM = 30;
 	// 氷柱を撃つ間隔
-	const int SHOT_INTERVAL = 30;
+	const int SHOT_INTERVAL = 15;
 	// 攻撃の予兆の長さ
-	const int ATTACK_WINDUP_FRAME = 60;
+	const int ATTACK_WINDUP_FRAME = 30;
 	// 攻撃の後隙の長さ
 	const int ATTACK_RECOVERY_FRAME = 60;
 
+	// 攻撃を始める距離
+	const float ATTACK_RANGE = 6000.0f;
+
+	// プール数
+	static constexpr int ICICLE_POOL_NUM = 20;
+	const float ICICLE_SCALE = 0.2f;
+	// 当たり判定の半径
+	const float ICICLE_RADIUS = 80.0f;
+	// 上向きのまま伸びる時間
+	const float ICICLE_GROW_FRAME = 15.0f;
+	// 照準時間
+	const float ICICLE_AIM_FRAME = 60.0f;
+	// スピード
+	const float ICICLE_SPEED = 30.0f;
+	// 発射後の寿命
+	const float ICICLE_LIFE_FRAME = 200.0f;
+
+	// 生成位置
+	const float ICICLE_SPAWN_RADIUS = 900.0f;
+	const float ICICLE_SPAWN_HEIGHT = 500.0f;
+	const float ICICLE_SPAWN_HEIGHT_RAND = 200.0f;
+
+	// 氷柱のモデル
+	const char* ICICLE_MODEL_PATH = "Enemy/Icicle";
+
 	// 竜巻を発生させる定位置
 	const Vector3 TORNADO_POS = Vector3(0.0f, 1200.0f, 0.0f);
+	// 竜巻を出すときに向く正面（初期位置と同じ向き）
+	const Vector3 TORNADO_FRONT = Vector3(0.0f, 0.0f, -1.0f);
+	// 定位置のどれだけ後ろ（+Z）にワープしてくるか
+	const float TORNADO_WARP_BACK = 2500.0f;
 	// 竜巻の溜めの長さ
 	const int TORNADO_CHARGE_FRAME = 90;
 	// 竜巻の後隙の長さ
 	const int TORNADO_RECOVERY_FRAME = 60;
+
+	// 竜巻の最大数（プール数）
+	static constexpr int TORNADO_MAX = 5;
+	// 第2フェーズ最初の竜巻の数
+	const int TORNADO_NUM_FIRST = 3;
+	// HP25%以降の竜巻の数
+	const int TORNADO_NUM_LAST = 5;
+	// 竜巻が増えるヒット数（12ヒット中9ヒット＝残りHP25%）
+	const int TORNADO_INCREASE_HIT = 9;
+
+	// 竜巻の太さ（当たり判定の半径）
+	const float TORNADO_RADIUS = 800.0f;
+	// 竜巻の高さ
+	const float TORNADO_HEIGHT = 7000.0f;
+	// 竜巻の足元の高さ（地面より少し下から生やす）
+	const float TORNADO_BASE_Y = -500.0f;
+	// 中心で大きくなる時間（この間は当たらない）
+	const float TORNADO_APPEAR_FRAME = 60.0f;
+	// 外側へ広がりきるまでの時間
+	const float TORNADO_SPREAD_FRAME = 1200.0f;
+	// 被弾して縮んで消えるまでの時間
+	const float TORNADO_SHRINK_FRAME = 45.0f;
 
 	const float HOLE_DISTANCE = 2000.0f;
 
@@ -116,6 +171,10 @@ private:
 	static constexpr int WEAK_POINT_NUM = 3;
 	// 弱点1つが壊れるまでのヒット数
 	static constexpr int WEAK_POINT_HP = 2;
+	// フェーズの数（弱点を全部壊すごとに次のフェーズ）
+	static constexpr int PHASE_NUM = 2;
+	// 撃破までの総ヒット数（3つ × 2ヒット × 2フェーズ = 12）
+	static constexpr int TOTAL_HIT = WEAK_POINT_NUM * WEAK_POINT_HP * PHASE_NUM;
 	// 弱点の当たり判定の半径（穴の大きさに合わせて調整）
 	const float WEAK_POINT_RADIUS = 120.0f;
 
@@ -199,7 +258,7 @@ private:
 	void SubInit(void)override {
 
 		//CreatePatrolRoute(ENTRY_POS);
-		
+
 		// 奥から登場 → 着いたら待機
 		trans.pos = SPAWN_POS;
 		moveTarget = ENTRY_POS;
@@ -215,6 +274,14 @@ private:
 		brokenCount = 0;
 
 		isClearRequested = false;
+
+		isAttackReady = false;
+
+		// フェーズ・竜巻まわり
+		phase = 1;
+		hitCount = 0;
+		isTornadoWarp = false;
+		isPhaseRoar = false;
 
 		ChangeState(STATE::Move);
 	}
@@ -328,8 +395,11 @@ private:
 
 	// 弱点
 	std::array<WeakPoint*, WEAK_POINT_NUM> weakPoints = {};
-	// 壊した弱点の数
+	// 壊した弱点の数（2フェーズ通しで数える。6で撃破）
 	int brokenCount = 0;
+
+	// 弱点に当たった回数（2フェーズ通しで数える。12で撃破）
+	int hitCount = 0;
 
 	// 弱点に矢が当たった
 	void OnWeekPointHit(void);
@@ -337,6 +407,40 @@ private:
 	// 弱点が壊れた
 	void OnWeekPointBroken(void);
 
+#pragma endregion
+
+#pragma region 攻撃
+
+	// 氷柱
+	std::array<IceGeiraIcicle*, ICICLE_POOL_NUM> icicles = {};
+
+	// 攻撃してよいか
+	bool isAttackReady = false;
+
+	Vector3 RandomIcicleSpawnPos(void) const;
+
+	// 竜巻
+	std::array<IceGeiraTornado*, TORNADO_MAX> tornadoes = {};
+
+	// 定位置（の後ろ）へ向かうワープ中か
+	bool isTornadoWarp = false;
+
+	// 第2フェーズに入ったばかりで、定位置で Roar する必要があるか
+	bool isPhaseRoar = false;
+
+	// 定位置の後ろのワープ出現位置
+	Vector3 GetTornadoWarpPos(void) const;
+
+	// 竜巻を全部縮めて消す
+	void VanishTornadoes(void);
+
+
+	// デバッグ：第2フェーズへスキップ（hit = スキップ後のヒット数）
+	void DebugSkipToPhase2(int hit);
+
+	// デバッグキーの前フレームの状態（押した瞬間だけ反応させる）
+	bool prevDebugKey2 = false;
+	bool prevDebugKey3 = false;
 #pragma endregion
 
 #pragma region ダメージ・死亡
@@ -365,9 +469,15 @@ private:
 	void SetVisible(bool visible);
 
 	// 氷柱を生成
-	void ShotIcePillar(void);
+	bool ShotIcePillar(void);
 	// 竜巻を生成
 	void SpawnTornado(void);
+
+	bool CanStartAttack(void) const;
+
+	void OnAttackExit(void);
+
+	void OnAttackEnd(void);
 
 	// Move到着時：nextStateAfterMove へ遷移
 	void OnMoveArrive(void);

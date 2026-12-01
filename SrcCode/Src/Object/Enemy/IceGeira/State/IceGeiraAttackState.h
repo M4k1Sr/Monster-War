@@ -1,10 +1,12 @@
-#pragma once
+ï»¿#pragma once
 
 #include "../../../Common/CharacterBase/CharacterStateBase.h"
 
 struct Vector3;
 
-// UŒ‚ó‘ÔF‚»‚Ìê‚É~‚Ü‚Á‚Ä•X’Œ‚ğŒ‚‚ÂiˆÚ“®‚Í‚µ‚È‚¢j
+// æ”»æ’ƒçŠ¶æ…‹ï¼šãã®å ´ã«æ­¢ã¾ã£ã¦æ°·æŸ±ã‚’1æœ¬ãšã¤æ’ƒã¤ï¼ˆç§»å‹•ã¯ã—ãªã„ï¼‰
+// å‘¨å›ä¸­ã« IndexPoint ã‚’1ã¤é€²ã‚ãŸå¾Œã€ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ãŒæ”»æ’ƒç¯„å›²ã«å…¥ã£ãŸã‚‰å§‹ã¾ã‚‹ã€‚
+// äºˆå…† â†’ ä¸€å®šé–“éš”ã§æ°·æŸ±ã‚’ç”Ÿæˆï¼ˆæ°·æŸ±å´ã§ç…§æº–â†’ç™ºå°„ï¼‰â†’ è¦å®šæ•°æ’ƒã£ãŸã‚‰å¾Œéš™ â†’ ç§»å‹•ï¼ˆå‘¨å›ï¼‰ã¸æˆ»ã‚‹
 class IceGeiraAttackState : public CharacterStateBase
 {
 public:
@@ -14,92 +16,117 @@ public:
 		int SHOT_INTERVAL,
 		int WINDUP_FRAME,
 		int RECOVERY_FRAME,
+		float ATTACK_RANGE,
 
 		const Vector3& pos,
 		const Vector3* const& playerPos,
 
+		std::function<bool(void)> canStart,
+
+		std::function<float(void)> getTimeScale,
+
 		std::function<void(const Vector3&)> lookDir,
 
-		std::function<void(void)> shotIcePillar,
+		std::function<bool(void)> shotIcePillar,
 
 		std::function<void(void)> playAnimeIdle,
 
-		std::function<void(void)> changeStateWarp
+		std::function<void(void)> onExit,
+
+		std::function<void(void)> onEnd
 	);
 
 	~IceGeiraAttackState()override = default;
 
-	// ó‘Ô‘JˆÚŒã1“xs‚¤‰Šúˆ—
+	// ã“ã®çŠ¶æ…‹ã«å…¥ã‚‹æ¡ä»¶ï¼ˆMoveä¸­ã«æ¯ãƒ•ãƒ¬ãƒ¼ãƒ å‘¼ã°ã‚Œã‚‹ï¼‰
+	void OwnStateConditionUpdate(void)override;
+
+	// çŠ¶æ…‹é·ç§»å¾Œ1åº¦è¡Œã†åˆæœŸå‡¦ç†
 	void Enter(void)override;
-	// XVˆ—
+	// æ›´æ–°å‡¦ç†
 	void Update(void)override;
-	// ó‘Ô‘JˆÚ‘O1“xs‚¤I—¹ˆ—
+	// çŠ¶æ…‹é·ç§»å‰1åº¦è¡Œã†çµ‚äº†å‡¦ç†
 	void Exit(void)override;
 
 private:
 
-#pragma region ’è”
+#pragma region å®šæ•°
 
-	// UŒ‚‚Ì’iŠK
+	// æ”»æ’ƒã®æ®µéš
 	enum class STEP
 	{
-		// —\’›
+		// äºˆå…†
 		Windup,
 
-		// ”­Ë’†
+		// ç™ºå°„ä¸­
 		Shot,
 
-		// ŒãŒ„
+		// å¾Œéš™
 		Recovery,
 	};
 
-	// 1‰ñ‚ÌUŒ‚‚ÅŒ‚‚Â•X’Œ‚Ì”
+	// 1å›ã®æ”»æ’ƒã§æ’ƒã¤æ°·æŸ±ã®æ•°
 	const int SHOT_NUM;
 
-	// •X’Œ‚ğŒ‚‚ÂŠÔŠu
+	// æ°·æŸ±ã‚’æ’ƒã¤é–“éš”
 	const int SHOT_INTERVAL;
 
-	// —\’›‚Ì’·‚³
+	// äºˆå…†ã®é•·ã•
 	const int WINDUP_FRAME;
 
-	// ŒãŒ„‚Ì’·‚³
+	// å¾Œéš™ã®é•·ã•
 	const int RECOVERY_FRAME;
 
+	// æ”»æ’ƒã‚’å§‹ã‚ã‚‹è·é›¢
+	const float ATTACK_RANGE;
+
 #pragma endregion
 
-#pragma region ó‚¯æ‚éQÆ•Ï”EŠÖ”
+#pragma region å—ã‘å–ã‚‹å‚ç…§å¤‰æ•°ãƒ»é–¢æ•°
 
-	// ©g‚ÌÀ•W
+	// è‡ªèº«ã®åº§æ¨™
 	const Vector3& pos;
 
-	// ƒvƒŒƒCƒ„[‚ÌÀ•W
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®åº§æ¨™
 	const Vector3* const& playerPos;
 
-	// w’è•ûŒü‚ÖŒü‚«‚ğ•Ï‚¦‚éŠÖ”ƒ|ƒCƒ“ƒ^
+	// æ”»æ’ƒã‚’å§‹ã‚ã¦ã‚ˆã„ã‹ï¼ˆå‘¨å›ä¸­ ï¼† IndexPointã‚’1ã¤é€²ã‚ãŸå¾Œï¼‰
+	const std::function<bool(void)> canStart;
+
+	// ã‚¿ã‚¤ãƒ ã‚¹ã‚±ãƒ¼ãƒ«å–å¾—
+	const std::function<float(void)> getTimeScale;
+
+	// æŒ‡å®šæ–¹å‘ã¸å‘ãã‚’å¤‰ãˆã‚‹é–¢æ•°ãƒã‚¤ãƒ³ã‚¿
 	const std::function<void(const Vector3&)> lookDir;
 
-	// •X’Œ‚ğ¶¬‚·‚éŠÖ”ƒ|ƒCƒ“ƒ^i¶¬©‘Ì‚Í IceGeira ‘¤j
-	const std::function<void(void)> shotIcePillar;
+	// æ°·æŸ±ã‚’1æœ¬ç”Ÿæˆã™ã‚‹é–¢æ•°ãƒã‚¤ãƒ³ã‚¿ï¼ˆç”Ÿæˆè‡ªä½“ã¯ IceGeira å´ã€‚å‡ºã›ãŸã‚‰ trueï¼‰
+	const std::function<bool(void)> shotIcePillar;
 
-	// ‘Ò‹@ƒAƒjƒ[ƒVƒ‡ƒ“‚ÌÄ¶ŠÖ”ƒ|ƒCƒ“ƒ^
+	// å¾…æ©Ÿã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®å†ç”Ÿé–¢æ•°ãƒã‚¤ãƒ³ã‚¿
 	const std::function<void(void)> playAnimeIdle;
 
-	// ƒ[ƒvó‘Ô‚Ö‘JˆÚ‚·‚éŠÖ”ƒ|ƒCƒ“ƒ^
-	const std::function<void(void)> changeStateWarp;
+	// çŠ¶æ…‹ã‚’æŠœã‘ã‚‹ã¨ãã®å‡¦ç†ï¼ˆæ”»æ’ƒãƒ•ãƒ©ã‚°ã‚’æˆ»ã™ãƒ»ç…§æº–ä¸­ã®æ°·æŸ±ã‚’æ¶ˆã™ï¼‰
+	const std::function<void(void)> onExit;
+
+	// æ”»æ’ƒãŒçµ‚ã‚ã£ãŸã¨ãã®é·ç§»ï¼ˆå‘¨å›ã®ç§»å‹•ã¸ï¼‰
+	const std::function<void(void)> onEnd;
 
 #pragma endregion
 
-	// Œ»İ‚Ì’iŠK
+	// ç¾åœ¨ã®æ®µéš
 	STEP step;
 
-	// ’iŠK‚²‚Æ‚ÌŒo‰ßƒtƒŒ[ƒ€
+	// æ®µéšã”ã¨ã®çµŒéãƒ•ãƒ¬ãƒ¼ãƒ ï¼ˆTimeScaleè¾¼ã¿ï¼‰
 	float stepTimer;
 
-	// Œ‚‚Á‚½”
+	// æ’ƒã£ãŸæ•°
 	int shotCount;
 
-	// Še’iŠK‚ÌXV
-	void UpdateWindup(void);
-	void UpdateShot(void);
-	void UpdateRecovery(void);
+	// å„æ®µéšã®æ›´æ–°
+	void UpdateWindup(float timeScale);
+	void UpdateShot(float timeScale);
+	void UpdateRecovery(float timeScale);
+
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®æ–¹ã‚’å‘ã
+	void FacePlayer(void);
 };

@@ -161,6 +161,8 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     <ClCompile Include="Src\Object\Enemy\IceGeira\State\IceGeiraRoarState.cpp" />
     <ClCompile Include="Src\Object\Enemy\IceGeira\State\IceGeiraTornadoState.cpp" />
     <ClCompile Include="Src\Object\Enemy\IceGeira\State\IceGeiraWarpState.cpp" />
+    <ClCompile Include="Src\Object\Enemy\IceGeira\Weapon\IceGeiraIcicle.cpp" />
+    <ClCompile Include="Src\Object\Enemy\IceGeira\Weapon\IceGeiraTornado.cpp" />
     <ClCompile Include="Src\Object\Player\State\PlayerBowState.cpp" />
     <ClCompile Include="Src\Object\Player\State\PlayerFlyingState.cpp" />
     <ClCompile Include="Src\Manager\Collision\ContactSolver.cpp" />
@@ -269,6 +271,8 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     <ClInclude Include="Src\Object\Enemy\IceGeira\State\IceGeiraRoarState.h" />
     <ClInclude Include="Src\Object\Enemy\IceGeira\State\IceGeiraTornadoState.h" />
     <ClInclude Include="Src\Object\Enemy\IceGeira\State\IceGeiraWarpState.h" />
+    <ClInclude Include="Src\Object\Enemy\IceGeira\Weapon\IceGeiraIcicle.h" />
+    <ClInclude Include="Src\Object\Enemy\IceGeira\Weapon\IceGeiraTornado.h" />
     <ClInclude Include="Src\Object\Player\State\PlayerBowState.h" />
     <ClInclude Include="Src\Object\Player\State\PlayerFlyingState.h" />
     <ClInclude Include="Src\Manager\Collision\ContactSolver.h" />

@@ -27,7 +27,8 @@
 #include "State/IceGeiraReactState.h"
 #include "State/IceGeiraDieState.h"
 
-
+#include "Weapon/IceGeiraIcicle.h"
+#include "Weapon/IceGeiraTornado.h"
 
 void IceGeira::Load(void)
 {
@@ -108,7 +109,7 @@ void IceGeira::Load(void)
 			Vector3(0.0f, BODY_COLL_OFFSET_Y, BODY_COLL_BACK_Z) * trans.scale,
 			BODY_COLL_RADIUS * trans.scale.MaxElementF()
 		)
-	); 
+	);
 
 #pragma endregion
 
@@ -135,6 +136,38 @@ void IceGeira::Load(void)
 		);
 
 		AddChildActor(weakPoints[i]);
+	}
+
+#pragma endregion
+
+#pragma region 氷柱の生成（プール）
+
+	// ※AddChildActor でボスのタイムスケールグループが氷柱にコピーされる
+	for (int i = 0; i < ICICLE_POOL_NUM; i++)
+	{
+		// 1本目はパスから読み込み、2本目以降は1本目のモデルを複製
+		// （1本目は AddChildActor の中で Load 済みなので、ハンドルが入っている）
+		const int baseModel = (i == 0) ? -1 : icicles[0]->GetTrans().model;
+
+		icicles[i] = new IceGeiraIcicle(
+			ICICLE_MODEL_PATH,
+			ICICLE_RADIUS * ICICLE_SCALE,
+			Vector3(ICICLE_SCALE),
+			baseModel
+		);
+
+		AddChildActor(icicles[i]);
+	}
+
+#pragma endregion
+
+#pragma region 竜巻の生成（プール）
+
+	for (int i = 0; i < TORNADO_MAX; i++)
+	{
+		tornadoes[i] = new IceGeiraTornado(TORNADO_RADIUS, TORNADO_HEIGHT);
+
+		AddChildActor(tornadoes[i]);
 	}
 
 #pragma endregion
@@ -178,7 +211,7 @@ void IceGeira::Load(void)
 			WARP_MIN_HEIGHT,
 			WARP_ENTER_FRAME,
 			VANISH_FRAME,
-			WARP_OMEN_FRAME, 
+			WARP_OMEN_FRAME,
 			RISE_OVERSHOOT,
 			trans.pos,
 			playerPos,
@@ -212,26 +245,32 @@ void IceGeira::Load(void)
 			SHOT_INTERVAL,
 			ATTACK_WINDUP_FRAME,
 			ATTACK_RECOVERY_FRAME,
+			ATTACK_RANGE,
 			trans.pos,
 			playerPos,
+			[&]() { return CanStartAttack(); },
+			[&]() { return GetTimeScale(); },
 			[&](const Vector3& dir) { LookDir(dir); },
-			[&]() { ShotIcePillar(); },
+			[&]() { return ShotIcePillar(); },
 			[&]() { AnimePlay(ANIME_TYPE::Idle); },
-			[&]() { ChangeState(STATE::Warp); }
+			[&]() { OnAttackExit(); },
+			[&]() { OnAttackEnd(); }
 		)
 	);
 
-	//// 竜巻状態
-	//AddState(
-	//	STATE::Tornado,
-	//	new IceGeiraTornadoState(
-	//		TORNADO_CHARGE_FRAME,
-	//		TORNADO_RECOVERY_FRAME,
-	//		[&]() { SpawnTornado(); },
-	//		[&]() { AnimePlay(ANIME_TYPE::Idle); },
-	//		[&]() { ChangeState(STATE::Attack); }
-	//	)
-	//);
+	// 竜巻状態
+	AddState(
+		STATE::Tornado,
+		new IceGeiraTornadoState(
+			TORNADO_CHARGE_FRAME,
+			TORNADO_RECOVERY_FRAME,
+			[&]() { return GetTimeScale(); },
+			[&]() { LookDir(TORNADO_FRONT); },
+			[&]() { SpawnTornado(); },
+			[&]() { AnimePlay(ANIME_TYPE::Idle); },
+			[&]() { ChangeState(STATE::Attack); }
+		)
+	);
 
 	// リアクション状態
 	AddState(
@@ -261,21 +300,23 @@ void IceGeira::Load(void)
 	// ----- 割り込み：リアクション -----
 	RegisterStateTransition(STATE::Idle, STATE::React);
 	RegisterStateTransition(STATE::Move, STATE::React);
-	//RegisterStateTransition(STATE::Attack, STATE::React);
-	//RegisterStateTransition(STATE::Tornado, STATE::React);
+	RegisterStateTransition(STATE::Attack, STATE::React);
+	RegisterStateTransition(STATE::Tornado, STATE::React);
 
-	// ----- 割り込み：第2フェーズ移行(おたけび) -----
-	RegisterStateTransition(STATE::Move, STATE::Roar);
-	//RegisterStateTransition(STATE::Attack, STATE::Roar);
-	RegisterStateTransition(STATE::Warp, STATE::Roar);
+	// ----- 周回中にプレイヤーが範囲内：氷柱攻撃 -----
+	RegisterStateTransition(STATE::Move, STATE::Attack);
+
+	// ----- 第2フェーズ移行(おたけび) -----
+	// 割り込みにはしない。6ヒット目 → ホール → ワープ → 定位置に着いたら ChangeState で直接 Roar に入る
+	// （割り込みにすると、ホールへ向かう途中などで Roar が始まってしまう）
 
 	// ----- 割り込み：死亡 -----
 	RegisterStateTransition(STATE::Idle, STATE::Die);
 	RegisterStateTransition(STATE::Move, STATE::Die);
 	RegisterStateTransition(STATE::Warp, STATE::Die);
 	RegisterStateTransition(STATE::Roar, STATE::Die);
-	//RegisterStateTransition(STATE::Attack, STATE::Die);
-	//RegisterStateTransition(STATE::Tornado, STATE::Die);
+	RegisterStateTransition(STATE::Attack, STATE::Die);
+	RegisterStateTransition(STATE::Tornado, STATE::Die);
 	RegisterStateTransition(STATE::React, STATE::Die);
 
 #pragma endregion
@@ -333,7 +374,18 @@ void IceGeira::SubUpdate(void)
 		hitReact = true;
 		Damage(10);
 	}
+
+	// デバッグ：2キーで第2フェーズ（竜巻3本）、3キーで竜巻5本の状態へ
+	const bool key2 = CheckHitKey(KEY_INPUT_2) != 0;
+	const bool key3 = CheckHitKey(KEY_INPUT_3) != 0;
+
+	if (key2 && !prevDebugKey2) { DebugSkipToPhase2(WEAK_POINT_NUM * WEAK_POINT_HP); }
+	if (key3 && !prevDebugKey3) { DebugSkipToPhase2(TORNADO_INCREASE_HIT); }
+
+	prevDebugKey2 = key2;
+	prevDebugKey3 = key3;
 }
+
 
 void IceGeira::SubDraw(void)
 {
@@ -450,7 +502,7 @@ void IceGeira::StartPatrol(const Vector3 center)
 
 	// 一番近い点の1つ手前にしておくと、SetNextPatrolTargetでその点が最初の目標になる
 	routeIndex = FindNearestRouteIndex();
-	
+
 	// 動きのパターン
 	movePattern = IceGeiraMoveState::MOVE_PATTERN::Horizontal;
 
@@ -532,9 +584,14 @@ int IceGeira::FindFarthestRouteIndex(void)
 
 void IceGeira::OnWeekPointHit(void)
 {
-	// 全弱点のヒット数の合計でHPが0になるように減らす
-	const int damage = maxHp / (WEAK_POINT_NUM * WEAK_POINT_HP);
+	hitCount++;
+
+	// 総ヒット数（12）でHPが0になるように減らす（HPは表示用。撃破は弱点の数で判定）
+	const int damage = maxHp / TOTAL_HIT;
 	hp = (std::max)(0, hp - damage);
+
+	// 第2フェーズは、攻撃を受けたら竜巻が縮んで消える
+	if (phase >= 2) { VanishTornadoes(); }
 
 	// 当たったら必ずひるむ
 	if (!IsDead()) { hitReact = true; }
@@ -544,8 +601,17 @@ void IceGeira::OnWeekPointBroken(void)
 {
 	brokenCount++;
 
-	// 全部壊したら撃破（端数でHPが残らないように0にする）
-	if (brokenCount >= WEAK_POINT_NUM)
+	// 第1フェーズの弱点を全部壊した → 第2フェーズへ
+	// （このあと React → ホール → 定位置の後ろへワープ → 定位置で Roar → 弱点復活 → 竜巻）
+	if (phase == 1 && brokenCount >= WEAK_POINT_NUM)
+	{
+		phase = 2;
+		isPhaseRoar = true;
+		return;
+	}
+
+	// 第2フェーズの弱点も全部壊したら撃破（端数でHPが残らないように0にする）
+	if (brokenCount >= WEAK_POINT_NUM * PHASE_NUM)
 	{
 		hp = 0;
 	}
@@ -610,12 +676,159 @@ void IceGeira::SetVisible(bool visible)
 	}
 }
 
-void IceGeira::ShotIcePillar(void)
+bool IceGeira::ShotIcePillar(void)
 {
+	if (playerPos == nullptr) { return false; }
+
+	// 空いている氷柱を1本出す（照準→発射は氷柱側で進む）
+	for (IceGeiraIcicle* icicle : icicles)
+	{
+		if (icicle == nullptr || icicle->IsActive()) { continue; }
+
+		icicle->Spawn(
+			RandomIcicleSpawnPos(),
+			playerPos,
+			ICICLE_GROW_FRAME,
+			ICICLE_AIM_FRAME,
+			ICICLE_SPEED,
+			ICICLE_LIFE_FRAME
+		);
+		return true;
+	}
+
+	// 全部使用中
+	return false;
+}
+
+Vector3 IceGeira::RandomIcicleSpawnPos(void) const
+{
+	// ボスのまわりの円周上のランダムな角度
+	const float angle = Deg2Rad((float)GetRand(359));
+
+	// 高さを ±ICICLE_SPAWN_HEIGHT_RAND でばらつかせる
+	const float randRate = ((float)GetRand(2000) / 1000.0f) - 1.0f;
+	const float height = ICICLE_SPAWN_HEIGHT + randRate * ICICLE_SPAWN_HEIGHT_RAND;
+
+	return trans.pos + Vector3(
+		std::sin(angle) * ICICLE_SPAWN_RADIUS,
+		height,
+		std::cos(angle) * ICICLE_SPAWN_RADIUS
+	);
+}
+
+bool IceGeira::CanStartAttack(void) const
+{
+	// 見えていて、周回中で、IndexPointを1つ進めた後
+	return isVisible && isPatrolling && isAttackReady;
+}
+
+void IceGeira::OnAttackExit(void)
+{
+	// 次は IndexPoint を1つ進めるまで攻撃しない
+	isAttackReady = false;
+
+	// 被弾などで中断されたとき、照準中の氷柱は消す（飛んでいるものはそのまま）
+	for (IceGeiraIcicle* icicle : icicles)
+	{
+		if (icicle != nullptr) { icicle->CancelIfAiming(); }
+	}
+}
+
+void IceGeira::OnAttackEnd(void)
+{
+	// 周回中でない（竜巻のあと定位置から直接攻撃した）ときは、定位置を中心に周回を始める
+	// → 竜巻が広がって止まる楕円と同じルートを回る
+	if (!isPatrolling)
+	{
+		CreatePatrolRoute(TORNADO_POS);
+		StartPatrol();
+		return;
+	}
+
+	// 周回の続きへ（moveTarget は今向かっている角のまま）
+	movePattern = IceGeiraMoveState::MOVE_PATTERN::Horizontal;
+	ChangeState(STATE::Move);
 }
 
 void IceGeira::SpawnTornado(void)
 {
+	// HP25%（9ヒット）を過ぎたら5個、それまでは3個
+	const int num = (hitCount >= TORNADO_INCREASE_HIT) ? TORNADO_NUM_LAST : TORNADO_NUM_FIRST;
+
+	// 出現する中心（定位置の真下の足元）
+	const Vector3 center(TORNADO_POS.x, TORNADO_BASE_Y, TORNADO_POS.z);
+
+	// 毎回少しずらして、同じ場所に出ないようにする
+	const float offset = Deg2Rad((float)GetRand(359));
+
+	for (int i = 0; i < TORNADO_MAX; i++)
+	{
+		if (tornadoes[i] == nullptr) { continue; }
+
+		// 使わない分は消しておく
+		if (i >= num)
+		{
+			tornadoes[i]->ForceDeactivate();
+			continue;
+		}
+
+		// 等間隔の角度で、周回ルートと同じ楕円の上まで広がる
+		const float angle = offset + DX_TWO_PI_F * i / num;
+
+		const Vector3 target = center + Vector3(
+			std::sin(angle) * PATROL_HALF_X,
+			0.0f,
+			std::cos(angle) * PATROL_HALF_Z
+		);
+
+		tornadoes[i]->Spawn(center, target, TORNADO_APPEAR_FRAME, TORNADO_SPREAD_FRAME);
+	}
+}
+
+Vector3 IceGeira::GetTornadoWarpPos(void) const
+{
+	// 正面（-Z）の反対側＝後ろに出て、前に進めばすぐ定位置
+	return TORNADO_POS - TORNADO_FRONT * TORNADO_WARP_BACK;
+}
+
+void IceGeira::VanishTornadoes(void)
+{
+	for (IceGeiraTornado* tornado : tornadoes)
+	{
+		if (tornado != nullptr) { tornado->Vanish(TORNADO_SHRINK_FRAME); }
+	}
+}
+
+void IceGeira::DebugSkipToPhase2(int hit)
+{
+	// 死亡中・ワープ中・Roar中は無視（途中で割り込むと流れが崩れるため）
+	if (isDie) { return; }
+	if (GetState() == (int)STATE::Warp || GetState() == (int)STATE::Roar || GetState() == (int)STATE::Die) { return; }
+
+	// 指定ヒット数まで進めた状態にする
+	hitCount = hit;
+	brokenCount = WEAK_POINT_NUM;
+	hp = maxHp - (maxHp / TOTAL_HIT) * hit;
+	hitReact = false;
+
+	// すでに竜巻が出ていたら消す
+	VanishTornadoes();
+
+	// 初めて第2フェーズに入るときだけ Roar を挟む
+	isPhaseRoar = (phase == 1);
+	phase = 2;
+
+	// 周回・突き上げをやめて、定位置の後ろへワープ
+	isPatrolling = false;
+	isRising = false;
+	currentPitch = 0.0f;
+	targetPitch = 0.0f;
+
+	warpPos = GetTornadoWarpPos();
+	isTornadoWarp = true;
+	warpPurpose = IceGeiraWarpState::WARP_PURPOSE::ToPatrol;
+
+	ChangeState(STATE::Warp);
 }
 
 void IceGeira::OnMoveArrive(void)
@@ -624,12 +837,28 @@ void IceGeira::OnMoveArrive(void)
 	if (isPatrolling)
 	{
 		SetNextPatrolTarget();
+
+		// IndexPointを1つ進めたので、次にプレイヤーが範囲内なら攻撃できる
+		isAttackReady = true;
 		return;
 	}
 
 	if (isRising)
 	{
 		isRising = false;
+
+		// 第2フェーズ：突き上げのあとは定位置の後ろへワープ → また竜巻
+		if (phase >= 2)
+		{
+			warpPos = GetTornadoWarpPos();
+			isTornadoWarp = true;
+
+			// 出現位置を warpPos で指定するワープ（周回用と同じ動き）
+			warpPurpose = IceGeiraWarpState::WARP_PURPOSE::ToPatrol;
+
+			ChangeState(STATE::Warp);
+			return;
+		}
 
 		// プレイヤーを中心に周回ルートを作り直す
 		CreatePatrolRoute(playerPos != nullptr ? *playerPos : ENTRY_POS);
@@ -650,6 +879,20 @@ void IceGeira::OnMoveArrive(void)
 
 void IceGeira::OnRoarEnd(void)
 {
+	// 第2フェーズ移行の Roar：弱点を復活させて竜巻へ
+	if (isPhaseRoar)
+	{
+		isPhaseRoar = false;
+
+		for (WeakPoint* weakPoint : weakPoints)
+		{
+			if (weakPoint != nullptr) { weakPoint->Revive(); }
+		}
+
+		ChangeState(STATE::Tornado);
+		return;
+	}
+
 	// 最初の周回はデフォルトの位置
 	CreatePatrolRoute(ENTRY_POS);
 	StartPatrol();
@@ -679,6 +922,26 @@ void IceGeira::OnWarpEnd(void)
 	currentPitch = 0.0f;
 	targetPitch = 0.0f;
 
+	// 定位置の後ろに出てきた：正面を向いて定位置へ進む
+	// 着いたら、移行直後なら Roar、それ以外は竜巻
+	if (isTornadoWarp)
+	{
+		isTornadoWarp = false;
+		isPatrolling = false;
+
+		movePattern = IceGeiraMoveState::MOVE_PATTERN::Horizontal;
+		moveTarget = TORNADO_POS;
+
+		// 最初から正面を向いた状態で出てくる
+		LookDir(TORNADO_FRONT);
+		currentYaw = targetYaw;
+
+		nextStateAfterMove = isPhaseRoar ? STATE::Roar : STATE::Tornado;
+
+		ChangeState(STATE::Move);
+		return;
+	}
+
 	// ルートは上昇の到着で作ってあるので、作り直さずに周回開始
 	StartPatrol();
 
@@ -704,8 +967,18 @@ void IceGeira::OnReactEnd(void)
 	moveTarget = holePos;
 	movePattern = IceGeiraMoveState::MOVE_PATTERN::Horizontal;
 
-	// 次のワープは突き上げ用
-	warpPurpose = IceGeiraWarpState::WARP_PURPOSE::ToRise;
+	if (isPhaseRoar)
+	{
+		// 第2フェーズへの移行（6ヒット目）：ホールから直接、定位置の後ろへワープ
+		warpPos = GetTornadoWarpPos();
+		isTornadoWarp = true;
+		warpPurpose = IceGeiraWarpState::WARP_PURPOSE::ToPatrol;
+	}
+	else
+	{
+		// 次のワープは突き上げ用
+		warpPurpose = IceGeiraWarpState::WARP_PURPOSE::ToRise;
+	}
 
 	// 着いたらワープ
 	nextStateAfterMove = STATE::Warp;

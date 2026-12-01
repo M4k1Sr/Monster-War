@@ -142,7 +142,7 @@ private:
 
 		0.65f,	// React
 		0.65f,	// Flying
-		0.65f,	// GetUp
+		0.85f,	// GetUp
 		0.65f,	// Death
 
 		0.65f,	// Crouch

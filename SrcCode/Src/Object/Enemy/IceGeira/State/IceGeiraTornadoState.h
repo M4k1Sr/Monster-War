@@ -1,9 +1,10 @@
-#pragma once
+ï»¿#pragma once
 
 #include "../../../Common/CharacterBase/CharacterStateBase.h"
 
-// —³Šªó‘ÔF’èˆÊ’u‚Å—³Šª‚ğ¶¬‚·‚éi‘æ2ƒtƒF[ƒY‚Ì‚İj
-// ’èˆÊ’u‚Ö‚ÌˆÚ“®‚Í MoveState ‚ª’S“–‚µA’…‚¢‚½‚ç‚±‚Ìó‘Ô‚É“ü‚é
+// ç«œå·»çŠ¶æ…‹ï¼šå®šä½ç½®ã§æ­£é¢ã‚’å‘ã„ã¦ç«œå·»ã‚’ç”Ÿæˆã™ã‚‹ï¼ˆç¬¬2ãƒ•ã‚§ãƒ¼ã‚ºã®ã¿ï¼‰
+// å®šä½ç½®ã¸ã®ç§»å‹•ã¯ MoveState ãŒæ‹…å½“ã—ã€ç€ã„ãŸã‚‰ã“ã®çŠ¶æ…‹ã«å…¥ã‚‹
+// æºœã‚ â†’ ç”Ÿæˆ â†’ å¾Œéš™ â†’ æ°·æŸ±æ”»æ’ƒã¸
 class IceGeiraTornadoState : public CharacterStateBase
 {
 public:
@@ -11,6 +12,10 @@ public:
 	IceGeiraTornadoState(
 		int CHARGE_FRAME,
 		int RECOVERY_FRAME,
+
+		std::function<float(void)> getTimeScale,
+
+		std::function<void(void)> faceFront,
 
 		std::function<void(void)> spawnTornado,
 
@@ -21,54 +26,60 @@ public:
 
 	~IceGeiraTornadoState()override = default;
 
-	// ó‘Ô‘JˆÚŒã1“xs‚¤‰Šúˆ—
+	// çŠ¶æ…‹é·ç§»å¾Œ1åº¦è¡Œã†åˆæœŸå‡¦ç†
 	void Enter(void)override;
-	// XVˆ—
+	// æ›´æ–°å‡¦ç†
 	void Update(void)override;
-	// ó‘Ô‘JˆÚ‘O1“xs‚¤I—¹ˆ—
+	// çŠ¶æ…‹é·ç§»å‰1åº¦è¡Œã†çµ‚äº†å‡¦ç†
 	void Exit(void)override;
 
 private:
 
-#pragma region ’è”
+#pragma region å®šæ•°
 
-	// —³Šª‚Ì’iŠK
+	// ç«œå·»ã®æ®µéš
 	enum class STEP
 	{
-		// —­‚ß
+		// æºœã‚
 		Charge,
 
-		// ¶¬
+		// ç”Ÿæˆ
 		Spawn,
 
-		// ŒãŒ„
+		// å¾Œéš™
 		Recovery,
 	};
 
-	// —­‚ß‚Ì’·‚³
+	// æºœã‚ã®é•·ã•
 	const int CHARGE_FRAME;
 
-	// ŒãŒ„‚Ì’·‚³
+	// å¾Œéš™ã®é•·ã•
 	const int RECOVERY_FRAME;
 
 #pragma endregion
 
-#pragma region ó‚¯æ‚éQÆ•Ï”EŠÖ”
+#pragma region å—ã‘å–ã‚‹å‚ç…§å¤‰æ•°ãƒ»é–¢æ•°
 
-	// —³Šª‚ğ¶¬‚·‚éŠÖ”ƒ|ƒCƒ“ƒ^i¶¬©‘Ì‚Í IceGeira ‘¤j
+	// ã‚¿ã‚¤ãƒ ã‚¹ã‚±ãƒ¼ãƒ«å–å¾—
+	const std::function<float(void)> getTimeScale;
+
+	// æ­£é¢ã‚’å‘ãé–¢æ•°ãƒã‚¤ãƒ³ã‚¿
+	const std::function<void(void)> faceFront;
+
+	// ç«œå·»ã‚’ç”Ÿæˆã™ã‚‹é–¢æ•°ãƒã‚¤ãƒ³ã‚¿ï¼ˆç”Ÿæˆè‡ªä½“ã¯ IceGeira å´ï¼‰
 	const std::function<void(void)> spawnTornado;
 
-	// ‘Ò‹@ƒAƒjƒ[ƒVƒ‡ƒ“‚ÌÄ¶ŠÖ”ƒ|ƒCƒ“ƒ^
+	// å¾…æ©Ÿã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®å†ç”Ÿé–¢æ•°ãƒã‚¤ãƒ³ã‚¿
 	const std::function<void(void)> playAnimeIdle;
 
-	// UŒ‚ó‘Ô‚Ö‘JˆÚ‚·‚éŠÖ”ƒ|ƒCƒ“ƒ^
+	// æ”»æ’ƒçŠ¶æ…‹ã¸é·ç§»ã™ã‚‹é–¢æ•°ãƒã‚¤ãƒ³ã‚¿
 	const std::function<void(void)> changeStateAttack;
 
 #pragma endregion
 
-	// Œ»İ‚Ì’iŠK
+	// ç¾åœ¨ã®æ®µéš
 	STEP step;
 
-	// ’iŠK‚²‚Æ‚ÌŒo‰ßƒtƒŒ[ƒ€
+	// æ®µéšã”ã¨ã®çµŒéãƒ•ãƒ¬ãƒ¼ãƒ ï¼ˆTimeScaleè¾¼ã¿ï¼‰
 	float stepTimer;
 };

@@ -1132,22 +1132,51 @@ bool CollisionManager::CapsuleToCapsule(CapsuleCollider* a, CapsuleCollider* b, 
 	float aw = u.Dot(w);
 	float bw = v.Dot(w);
 
-	float denom = aLen * bLen - ab * ab;
-	float s, t;
+	// 線分の長さがほぼ0とみなす値
+	const float EPS = 1e-6f;
 
-	if (denom < 1e-6f) {
-		// 線分がほぼ平行 → 片方に合わせて計算
+	float s = 0.0f, t = 0.0f;
+
+	if (aLen <= EPS && bLen <= EPS) {
+		// 両方とも点 → 始点同士
 		s = 0.0f;
-		t = bw / bLen;
+		t = 0.0f;
+	}
+	else if (aLen <= EPS) {
+		// Aだけ点 → Aの点に一番近いB上の点
+		s = 0.0f;
+		t = std::clamp(bw / bLen, 0.0f, 1.0f);
+	}
+	else if (bLen <= EPS) {
+		// Bだけ点 → Bの点に一番近いA上の点
+		t = 0.0f;
+		s = std::clamp(-aw / aLen, 0.0f, 1.0f);
 	}
 	else {
-		s = (ab * bw - bLen * aw) / denom;
-		t = (aLen * bw - ab * aw) / denom;
-	}
+		float denom = aLen * bLen - ab * ab;
 
-	// 線分内に clamp
-	s = std::clamp(s, 0.0f, 1.0f);
-	t = std::clamp(t, 0.0f, 1.0f);
+		// A線分上の位置を求める（平行判定は線分の長さに合わせる）
+		if (denom > EPS * aLen * bLen) {
+			s = std::clamp((ab * bw - bLen * aw) / denom, 0.0f, 1.0f);
+		}
+		// 線分がほぼ平行 → Aの始点から求める
+		else {
+			s = 0.0f;
+		}
+
+		// A線分上の点に一番近いB線分上の位置
+		t = (ab * s + bw) / bLen;
+
+		// Bの線分外なら端に clamp → A線分上の位置を求め直す
+		if (t < 0.0f) {
+			t = 0.0f;
+			s = std::clamp(-aw / aLen, 0.0f, 1.0f);
+		}
+		else if (t > 1.0f) {
+			t = 1.0f;
+			s = std::clamp((ab - aw) / aLen, 0.0f, 1.0f);
+		}
+	}
 
 	pa = aStartPos + u * s;  // A線分上の最近点
 	pb = bStartPos + v * t;  // B線分上の最近点
