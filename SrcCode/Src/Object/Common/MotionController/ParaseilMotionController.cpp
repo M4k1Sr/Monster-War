@@ -196,6 +196,36 @@ void ParaseilMotionController::OnOpen(void)
     physicsBody->SetVelocity(v);
 }
 
+void ParaseilMotionController::ApplyWind(const Vector3& force, float maxRiseSpeed)
+{
+    if (!physicsBody || physicsBody->IsFrozen()) return;
+
+    // 開いてないときは気流に乗れない
+    if (!IsParaseiled()) return;
+
+    // 持ち主の時間倍率（スロー中は気流の効きもゆっくりにする）
+    const float timeScale = CurrentTimeScale();
+    if (timeScale <= 0.0f) return;
+
+    // 上向きの力がなければ何もしない
+    if (force.y <= 0.0f) return;
+
+    Vector3 v = physicsBody->GetVelocity();
+
+    // すでに上限の速さで上昇しているなら、これ以上足さない
+    if (v.y >= maxRiseSpeed) return;
+
+    // 今フレームに足す上向きの速度
+    float add = force.y * timeScale;
+
+    // 足すと上限を超える場合は、上限ぴったりになる分だけ足す
+    if (v.y + add > maxRiseSpeed) { add = maxRiseSpeed - v.y; }
+
+    v.y += add;
+    physicsBody->SetVelocity(v);
+
+}
+
 void ParaseilMotionController::RotateTowards(const Vector3& direction, float timeScale)
 {
     if (!transform) return;

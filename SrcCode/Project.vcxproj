@@ -376,6 +376,7 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     <ClInclude Include="Src\Object\Player\State\PlayerKickDownAttackState.h" />
     <ClInclude Include="Src\Object\Player\State\PlayerMoveState.h" />
     <ClInclude Include="Src\Object\Player\Weapon\Item\Paraseil.h" />
+    <ClInclude Include="Src\Object\Stage\Wind\WindInfo.h" />
     <ClInclude Include="Src\Object\Stage\Wind\WindMill.h" />
     <ClInclude Include="Src\Object\Stage\Wind\WindZone.h" />
     <ClInclude Include="Src\Object\Water.h" />

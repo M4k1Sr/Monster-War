@@ -285,7 +285,8 @@ void Player::Load(void)
 			[&]() { ChangeState(STATE::Move); },
 			[this]() { ChangeMotionController((int)MOTION::Paraseil); },
 			[this]() { ChangeMotionController((int)MOTION::Ground); },
-			[this](bool flg) { isGravity = flg; GetPhysicsBody()->SetGravityEnabled(flg); }
+			[this](bool flg) { isGravity = flg; GetPhysicsBody()->SetGravityEnabled(flg); },
+			[&]() { return GetCurrentWind(); }
 		)
 	);
 
@@ -300,7 +301,6 @@ void Player::Load(void)
 	//		std::bind(&Player::IsAnimeEnd, this),
 	//		[&]() { ChangeState(STATE::Idle); },
 	//		[&]() { ChangeState(STATE::Move); }
-
 	//	)
 	//);
 
@@ -551,11 +551,11 @@ void Player::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const C
 		if (!IsDead()) { hitReact = true; }
 	}
 
-	// 氷柱の当たり判定
-	if (other.GetTag() == COLLIDER_TAG::EnemyIcicle) {
-		isImpact = true;
-		Damage(20);
-	}
+	//// 氷柱の当たり判定
+	//if (other.GetTag() == COLLIDER_TAG::EnemyIcicle) {
+	//	isImpact = true;
+	//	Damage(20);
+	//}
 
 	// トルネードの当たり判定
 	if (other.GetTag() == COLLIDER_TAG::EnemyTornado) {
@@ -692,6 +692,9 @@ void Player::SubUpdate(void)
 	// スタミナ回復
 	UpdateStamina();
 
+	// 今フレームの風の情報を更新
+	UpdateWind();
+
 	// 真下へのレイ計算
 	if (groundRay) {
 		groundInfo = groundRay(trans.pos, GROUND_RAY_LENGTH);
@@ -784,7 +787,7 @@ void Player::SubDraw(void)
 
 	DrawFormatString(300, 0, 0xffffff, "PlayerHP %d", hp);
 
-	//DrawFormatString(800, 150, 0xffffff, "posX:%.3f posY:%.3f posZ:%.3f", trans.pos.x, trans.pos.y, trans.pos.z);
+	DrawFormatString(800, 150, 0xffffff, "posX:%.3f posY:%.3f posZ:%.3f", trans.pos.x, trans.pos.y, trans.pos.z);
 	//	const float global = TimeScale::Get();
 	//	const float gPlayer = TimeScale::GetTimeScale(TimeScale::GROUP::Player);
 	//	const float gEnemy = TimeScale::GetTimeScale(TimeScale::GROUP::Enemy);
@@ -909,6 +912,18 @@ void Player::EndJustDodgeSlow(void)
 	isRush = false;
 
 	if (invincibleFrame < JUST_END_GRACE_FRAME) { invincibleFrame = JUST_END_GRACE_FRAME; }
+}
+
+void Player::UpdateWind(void)
+{	
+	// 問い合わせ関数がセットされていなければ風なし
+	if (!windQuery) {
+		currentWind = WindInfo();
+		return;
+	}
+
+	// 自分の座標で、どれだけ風を受けているか聞く
+	currentWind = windQuery(trans.pos);
 }
 
 void Player::SkillRecovery(void)

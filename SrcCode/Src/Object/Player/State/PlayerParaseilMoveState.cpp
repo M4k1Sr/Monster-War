@@ -8,6 +8,8 @@
 #include "../../Common/ActorBase/ActorBase.h"
 #include "../../Common/MotionController/ParaseilMotionController.h"
 
+#include "../../Stage/Wind/WindInfo.h"
+
 PlayerParaseilMoveState::PlayerParaseilMoveState(
 	const float ACCEL_MAX,
 	const float PARASEIL_OPEN_HEIGHT,
@@ -33,7 +35,9 @@ PlayerParaseilMoveState::PlayerParaseilMoveState(
 	std::function<void(void)> activateParaseilMotion,
 	std::function<void(void)> activateGroundMotion,
 
-	std::function<void(bool)> setGravityEnabled
+	std::function<void(bool)> setGravityEnabled,
+
+	std::function<const WindInfo& (void)> getWind
 ) :
 	ACCEL_MAX(ACCEL_MAX),
 	PARASEIL_OPEN_HEIGHT(PARASEIL_OPEN_HEIGHT),
@@ -60,6 +64,8 @@ PlayerParaseilMoveState::PlayerParaseilMoveState(
 	activateGroundMotion(activateGroundMotion),
 
 	setGravityEnabled(setGravityEnabled),
+
+	getWind(getWind),
 
 	isJustEntered(false),
 
@@ -122,6 +128,12 @@ void PlayerParaseilMoveState::Update(void)
 
 		}
 
+		// 上昇気流に乗る
+		const WindInfo& wind = getWind();
+		if (wind.isInside) {
+         	motion.ApplyWind(wind.force, wind.maxRiseSpeed); 
+		}
+
 		// Update の Glide 内：閉じる処理を差し替え
 		if (isJustEntered) {
 			// 開いたフレームの入力は「開く」で使い切ってる
@@ -169,12 +181,9 @@ void PlayerParaseilMoveState::Update(void)
 			// 待機状態に戻り終了
 			changeStateIdle();
 		}
-
 		break;
 	}
-
 	}
-
 }
 
 void PlayerParaseilMoveState::Exit(void)

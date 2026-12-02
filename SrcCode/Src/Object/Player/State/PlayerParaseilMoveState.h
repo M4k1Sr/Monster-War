@@ -2,6 +2,8 @@
 
 #include "../../Common/CharacterBase/CharacterStateBase.h"
 
+#include "../../Stage/Wind/WindInfo.h"
+
 struct Transform;
 
 struct Vector3;
@@ -26,7 +28,8 @@ public:
 		std::function<void(void)> changeStateMove,
 		std::function<void(void)> activateParaseilMotion,
 		std::function<void(void)> activateGroundMotion,
-		std::function<void(bool)> setGravityEnabled
+		std::function<void(bool)> setGravityEnabled,
+		std::function<const WindInfo& (void)> getWind
 	);
 
 	~PlayerParaseilMoveState()override = default;
@@ -93,6 +96,9 @@ private:
 
 	// 物理の重力の切り替え
 	const std::function<void(bool)> setGravityEnabled;
+
+	// 風をもらうためのポインタ
+	const std::function<const WindInfo& (void)> getWind;
 
 #pragma endregion
 

@@ -2,6 +2,8 @@
 
 #include"../SceneBase.h"
 
+class WindZone;
+
 class GameScene : public SceneBase
 {
 public:
@@ -36,5 +38,8 @@ private:
 
 	// ‘{õ‘ÎÛ
 	ActorBase* targetObject;
+
+	// •—‚Ìî•ñ
+	std::vector<WindZone*> windZones;
 
 };

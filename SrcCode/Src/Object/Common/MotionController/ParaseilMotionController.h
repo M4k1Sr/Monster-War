@@ -78,6 +78,9 @@ public:
     // パラセールを開いた瞬間に呼ぶ
     void OnOpen(void);
 
+    /// 上昇気流の力をかける（パラセールが開いているときだけ効く）
+    void ApplyWind(const Vector3& force, float maxRiseSpeed);
+
 #pragma endregion
 
 

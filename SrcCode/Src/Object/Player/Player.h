@@ -3,6 +3,7 @@
 
 #include "../Common/CharacterBase/CharacterBase.h"
 
+#include "../Stage/Wind/WindInfo.h"
 #include "GroundInfo.h"
 
 class EnemyManager;
@@ -27,6 +28,15 @@ public:
 	void SetEnemyManager(EnemyManager* manager) { enemyManager = manager; }
 
 	void SetGroundRay(std::function<GroundInfo(const Vector3&, float)> func) { groundRay = func; }
+
+	/// <summary>
+	/// 上昇気流の問い合わせ関数をセットする
+	/// </summary>
+	/// <param name="query">座標を渡すと、その場所で受ける風の情報を返す関数</param>
+	void SetWindQuery(std::function<WindInfo(const Vector3&)> query) { windQuery = query; }
+
+	// 今フレーム受けている風の情報
+	const WindInfo& GetCurrentWind(void) const { return currentWind; }
 
 private:
 	
@@ -388,6 +398,15 @@ private:
 
 #pragma endregion
 
+	// 上昇気流の問い合わせ関数（GameSceneから受け取る）
+	std::function<WindInfo(const Vector3&)> windQuery;
+
+	// 今フレーム受けている風の情報（SubUpdateの頭で毎フレーム更新）
+	WindInfo currentWind;
+
+	// 風の情報を更新する
+	void UpdateWind(void);
+
 #pragma region スカイライズスキル系変数・関数
 	
 	// スキルが発動できるか
@@ -409,4 +428,5 @@ private:
 	void SkillRecovery(void);
 
 #pragma endregion
+
 };

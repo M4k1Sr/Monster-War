@@ -34,6 +34,8 @@
 #include "../../Object/Stage/Stage.h"
 
 #include "../../Object/Stage/Wind/WindMill.h"
+#include "../../Object/Stage/Wind/WindZone.h"
+#include "../../Object/Stage/Wind/WindInfo.h"
 
 #include "../../Object/Water.h"
 
@@ -88,14 +90,40 @@ void GameScene::SubPostLoad(void)
 	// 風を起こすための風車
 	const WindMillParam windMills[] = {
 
-		{Vector3{-2500.0f,-610.0f,-2200.0f},Vector3{},0.15f,1500.0f,300.0f },
-		{Vector3{3100.0f,-610.0f,1700.0f},Vector3{},0.15f,1500.0f,300.0f },
-		{Vector3{-2500.0f,-610.0f,1700.0f},Vector3{},0.15f,1500.0f,300.0f },
-		{Vector3{3100.0f,-610.0f,-2200.0f},Vector3{},0.15f,1500.0f,300.0f },
+		{Vector3{-2500.0f,-610.0f,-2200.0f},Vector3{},0.15f,10000.0f,1500.0f },
+		{Vector3{3100.0f,-610.0f,1700.0f},Vector3{},0.15f,10000.0f,1500.0f },
+		{Vector3{-2500.0f,-610.0f,1700.0f},Vector3{},0.15f,10000.0f,1500.0f },
+		{Vector3{3100.0f,-610.0f,-2200.0f},Vector3{},0.15f,10000.0f,1500.0f },
 	};
 	for (const auto& p : windMills) {
-		AddActor(new WindMill(p));
+		WindMill* windMill = new WindMill(p);
+
+		AddActor(windMill);
+
+		// 風車が出している風を受け取る
+		WindZone* windZone = windMill->GetWindZone();
+		if (windZone != nullptr) { windZones.push_back(windZone); }
 	}
+
+	// プレイヤーに「この座標でどれだけ風を受けるか」を聞く関数を渡す
+	ActorSerch<Player>(actors)->SetWindQuery(
+		[this](const Vector3& pos)
+		{
+			WindInfo info;
+
+			for (WindZone* zone : windZones)
+			{
+				if (zone == nullptr) { continue; }
+				if (!zone->IsInside(pos)) { continue; }
+
+				info.force += zone->GetWindForce(pos);
+				info.maxRiseSpeed = (std::max)(info.maxRiseSpeed, zone->GetMaxRiseSpeed());
+				info.isInside = true;
+			}
+
+			return info;
+		}
+	);
 
 //
 //#ifdef _DEBUG
