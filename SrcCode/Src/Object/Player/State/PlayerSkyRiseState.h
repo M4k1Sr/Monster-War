@@ -15,6 +15,10 @@ public:
 		float UP_POWER,
 		const float MAX_SKYRISE_HEIGHT,
 
+		bool& isOnSkill,
+
+		float& skillGage,
+
 		const bool& isCrouchHold,
 
 		ParaseilMotionController& motion,
@@ -66,6 +70,12 @@ private:
 #pragma endregion
 
 #pragma region 受け取る参照変数・関数
+
+	// スキル発動ができる
+	bool& isOnSkill;
+	
+	// スキルゲージ
+	float& skillGage;
 
 	// しゃがみホールドされているか検知
 	const bool& isCrouchHold;

@@ -51,6 +51,8 @@
 Player::Player()
 	:
 	CharacterBase("Data/Parameter/Player/"),
+	isOnSkill(false),
+	skillGage(100),
 	isOpenParaseil(false),
 	isGravity(true),
 	hitReact(false),
@@ -287,20 +289,20 @@ void Player::Load(void)
 		)
 	);
 
-	// ジャンプ状態
-	AddState(
-		STATE::Jump,
-		new PlayerJumpState(
-			20.0f, *groundMotionController,
-			[&]() { AnimePlay(ANIME_TYPE::Jump); },
-			[&]() { AnimePlay(ANIME_TYPE::Jumping); },
-			[&]() { AnimePlay(ANIME_TYPE::JumpEnd); },
-			std::bind(&Player::IsAnimeEnd, this),
-			[&]() { ChangeState(STATE::Idle); },
-			[&]() { ChangeState(STATE::Move); }
+	//// ジャンプ状態
+	//AddState(
+	//	STATE::Jump,
+	//	new PlayerJumpState(
+	//		20.0f, *groundMotionController,
+	//		[&]() { AnimePlay(ANIME_TYPE::Jump); },
+	//		[&]() { AnimePlay(ANIME_TYPE::Jumping); },
+	//		[&]() { AnimePlay(ANIME_TYPE::JumpEnd); },
+	//		std::bind(&Player::IsAnimeEnd, this),
+	//		[&]() { ChangeState(STATE::Idle); },
+	//		[&]() { ChangeState(STATE::Move); }
 
-		)
-	);
+	//	)
+	//);
 
 	// スカイライズ状態
 	AddState(
@@ -308,6 +310,8 @@ void Player::Load(void)
 		new PlayerSkyRiseState(
 			20.0f,
 			2000.0f,
+			isOnSkill,
+			skillGage,
 			isCrouchHold,
 			*paraseilMotionController,
 			isGround,
@@ -441,12 +445,12 @@ void Player::Load(void)
 	// 「移動状態」->「待機状態」の自動遷移登録
 	RegisterStateTransition(STATE::Move, STATE::Idle);
 
-	// 「待機状態」->「ジャンプ状態」の自動遷移登録
-	RegisterStateTransition(STATE::Idle, STATE::Jump);
-	// 「移動状態」->「ジャンプ状態」の自動遷移登録
-	RegisterStateTransition(STATE::Move, STATE::Jump);
-	// 「回転攻撃状態」->「ジャンプ状態」の自動遷移登録
-	RegisterStateTransition(STATE::AttackRollingSlash, STATE::Jump);
+	//// 「待機状態」->「ジャンプ状態」の自動遷移登録
+	//RegisterStateTransition(STATE::Idle, STATE::Jump);
+	//// 「移動状態」->「ジャンプ状態」の自動遷移登録
+	//RegisterStateTransition(STATE::Move, STATE::Jump);
+	//// 「回転攻撃状態」->「ジャンプ状態」の自動遷移登録
+	//RegisterStateTransition(STATE::AttackRollingSlash, STATE::Jump);
 
 	// 「待機状態」->「スカイライズ状態」の自動遷移登録
 	RegisterStateTransition(STATE::Idle, STATE::SkyRise);
@@ -455,8 +459,8 @@ void Player::Load(void)
 	RegisterStateTransition(STATE::Idle, STATE::ParaseilMove);
 	// 「移動状態」->「パラセール移動状態」の自動遷移登録
 	RegisterStateTransition(STATE::Move, STATE::ParaseilMove);
-	// 「ジャンプ状態」->「パラセール移動状態」の自動遷移登録
-	RegisterStateTransition(STATE::Jump, STATE::ParaseilMove);
+	//// 「ジャンプ状態」->「パラセール移動状態」の自動遷移登録
+	//RegisterStateTransition(STATE::Jump, STATE::ParaseilMove);
 	// 「スカイライズ状態」->「パラセール移動状態」の自動遷移登録
 	RegisterStateTransition(STATE::SkyRise, STATE::ParaseilMove);
 
@@ -476,8 +480,8 @@ void Player::Load(void)
 	RegisterStateTransition(STATE::Idle, STATE::Bow);
 	// 「移動状態」->「弓矢攻撃状態」の自動遷移登録
 	RegisterStateTransition(STATE::Move, STATE::Bow);
-	// 「ジャンプ状態」->「弓矢攻撃状態」の自動遷移登録
-	RegisterStateTransition(STATE::Jump, STATE::Bow);
+	//// 「ジャンプ状態」->「弓矢攻撃状態」の自動遷移登録
+	//RegisterStateTransition(STATE::Jump, STATE::Bow);
 	// 「パラセール移動状態」->「弓矢攻撃状態」の自動遷移登録
 	RegisterStateTransition(STATE::ParaseilMove, STATE::Bow);
 
@@ -662,6 +666,9 @@ void Player::UpdateStamina(void)
 
 void Player::SubUpdate(void)
 {
+	// スキルゲージ回復
+	SkillRecovery();
+
 	// スタミナ回復
 	UpdateStamina();
 
@@ -729,6 +736,11 @@ void Player::SubDraw(void)
 	// レティクル
 	DrawReticle(chargeRatio);
 
+	// 仮スキルゲージUI
+	const int x = 50, y = 650, w = 200, h = 12;
+	DrawBox(x, y, x + w, y + h, GetColor(40, 40, 40), TRUE);
+	DrawBox(x, y, x + (int)(w * (skillGage / 100.0f)), y + h, GetColor(120, 230, 60), TRUE);
+
 	if (App::GetIns().IsDrawDebug()) {
 		const unsigned int color = groundInfo.hit ? 0x00ff00 : 0xff0000;
 		const Vector3 to = groundInfo.hit ? groundInfo.point : trans.pos + Vector3::Yonly(-GROUND_RAY_LENGTH);
@@ -753,21 +765,21 @@ void Player::SubDraw(void)
 	//DrawFormatString(300, 0, 0xffffff, "PlayerHP %d", hp);
 
 	//DrawFormatString(800, 150, 0xffffff, "posX:%.3f posY:%.3f posZ:%.3f", trans.pos.x, trans.pos.y, trans.pos.z);
-//	const float global = TimeScale::Get();
-//	const float gPlayer = TimeScale::GetTimeScale(TimeScale::GROUP::Player);
-//	const float gEnemy = TimeScale::GetTimeScale(TimeScale::GROUP::Enemy);
-//
-//	DrawFormatString(0, 150, 0xffffff, "global:%.3f player:%.3f enemy:%.3f", global, gPlayer, gEnemy);
-//	DrawFormatString(0, 170, 0xffffff, "state:%d phase:%d ratio:%.3f", GetState(), (int)justPhase, GetAnimeRatio());
-//  DrawFormatString(0, 190, 0xffffff, "invincible:%.1f isGround:%d", (float)invincibleFrame, (int)isGround);
-//
-//	// 時間が完全に止まっている警告
-//	if (gPlayer <= 0.0001f) {
-//		DrawFormatString(0, 210, 0xff0000, "!!! PLAYER TIME STOPPED !!!");
-//	}
-//	if (global <= 0.0001f) {
-//		DrawFormatString(0, 230, 0xff0000, "!!! GLOBAL TIME STOPPED !!!");
-//	}
+	//	const float global = TimeScale::Get();
+	//	const float gPlayer = TimeScale::GetTimeScale(TimeScale::GROUP::Player);
+	//	const float gEnemy = TimeScale::GetTimeScale(TimeScale::GROUP::Enemy);
+	//
+	//	DrawFormatString(0, 150, 0xffffff, "global:%.3f player:%.3f enemy:%.3f", global, gPlayer, gEnemy);
+	//	DrawFormatString(0, 170, 0xffffff, "state:%d phase:%d ratio:%.3f", GetState(), (int)justPhase, GetAnimeRatio());
+	//  DrawFormatString(0, 190, 0xffffff, "invincible:%.1f isGround:%d", (float)invincibleFrame, (int)isGround);
+	//
+	//	// 時間が完全に止まっている警告
+	//	if (gPlayer <= 0.0001f) {
+	//		DrawFormatString(0, 210, 0xff0000, "!!! PLAYER TIME STOPPED !!!");
+	//	}
+	//	if (global <= 0.0001f) {
+	//		DrawFormatString(0, 230, 0xff0000, "!!! GLOBAL TIME STOPPED !!!");
+	//	}
 
 }
 
@@ -877,4 +889,18 @@ void Player::EndJustDodgeSlow(void)
 	isRush = false;
 
 	if (invincibleFrame < JUST_END_GRACE_FRAME) { invincibleFrame = JUST_END_GRACE_FRAME; }
+}
+
+void Player::SkillRecovery(void)
+{
+	//プレイヤーが死んでいるときは何もしない。
+	if (isDie) { return; }
+
+	// スキルゲージが最大のときはスキル発動可能
+	if (skillGage > 100) { isOnSkill = true; return; }
+	
+	// スキル使用時以外スキルがだんだん回復する。
+	if (GetState() != static_cast<int>(STATE::SkyRise)) {
+		skillGage = skillGage + 0.6f;
+	}
 }

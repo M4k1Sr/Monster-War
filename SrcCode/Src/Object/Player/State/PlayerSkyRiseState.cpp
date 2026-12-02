@@ -12,6 +12,10 @@ PlayerSkyRiseState::PlayerSkyRiseState(
 	float UP_POWER,
 	float MAX_SKYRISE_HEIGHT,
 
+	bool& isOnSkill,
+
+	float& skillGage,
+
 	const bool& isCrouchHold,
 
 	ParaseilMotionController& motion,
@@ -35,9 +39,11 @@ PlayerSkyRiseState::PlayerSkyRiseState(
 	UP_POWER(UP_POWER),
 	MAX_SKYRISE_HEIGHT(MAX_SKYRISE_HEIGHT),
 
-	HOLD_FRAME(60),
-	CHARGE_COMPLETE_FRAME(120),
+	HOLD_FRAME(30),
+	CHARGE_COMPLETE_FRAME(60),
 
+	isOnSkill(isOnSkill),
+	skillGage(skillGage),
 	isCrouchHold(isCrouchHold),
 	motion(motion),
 	isGround(isGround),
@@ -61,11 +67,12 @@ PlayerSkyRiseState::PlayerSkyRiseState(
 
 void PlayerSkyRiseState::OwnStateConditionUpdate(void)
 {
+	// スキルが発動できる
 	// ジャンプボタンがホールドされている
 	// ジャンプ後にしゃがみ状態になる
 	// 自分の状態に遷移する条件関数(スカイライズ)※Rキー発動
 	// 原作は予期しないところでスキル発動という不満があったので別のキーに割り当て(私も思ってた)
-	if (Input::GetIns().IsHoldTrigger(KEY_TYPE::PlayerSkyRise, HOLD_FRAME)) {
+	if (isOnSkill && Input::GetIns().IsHoldTrigger(KEY_TYPE::PlayerSkyRise, HOLD_FRAME)) {
 		OwnChangeState();
 	}
 }
@@ -79,6 +86,7 @@ void PlayerSkyRiseState::Enter(void)
 	chargeCompleteFlg = false;
 	chargeFrame = 0.0f;
 	
+	// しゃがみアニメーション再生
 	playAnimeCrouch();
 
 }
@@ -101,7 +109,14 @@ void PlayerSkyRiseState::Update(void)
 		// 離した判定（毎フレーム見る）
 		if (!Input::GetIns().GetInfo(KEY_TYPE::PlayerSkyRise).now) {
 
+			// スキルをもう一度発生させないようにする
+			isOnSkill = false;
+
 			if (chargeCompleteFlg) {
+
+				// スキルゲージは0にする
+				skillGage = 0.0f;
+
 				// ステップを上昇へ
 				step = STEP::Rise;
 
@@ -136,7 +151,7 @@ void PlayerSkyRiseState::Update(void)
 		// 移動値
 		const bool moveTop = playerTrans.pos.y - riseStartY >= MAX_SKYRISE_HEIGHT;
 		// ボタンが押されたか
-		const bool pressButton = Input::GetIns().GetInfo(KEY_TYPE::PlayerJump).down;
+		const bool pressButton = Input::GetIns().GetInfo(KEY_TYPE::PlayerSkyRise).down;
 
 
 		// 発動位置から最大上昇値まで上がったら止めてパラセールへ
@@ -161,5 +176,4 @@ void PlayerSkyRiseState::Exit(void)
 
 	// どの抜け方でも重力を必ず戻す
 	setGravityEnabled(true);
-
 }

@@ -77,7 +77,7 @@ void PlayerParaseilMoveState::OwnStateConditionUpdate(void)
 	// パラセールボタン(ジャンプボタンと一緒)が押されたときに遷移
 	if (isGround) { return; }
 	if (footHeight < PARASEIL_OPEN_HEIGHT) { return; }
-	if (Input::GetIns().GetInfo(KEY_TYPE::PlayerJump).down) { OwnChangeState(); }
+	if (Input::GetIns().GetInfo(KEY_TYPE::PlayerSkyRise).down) { OwnChangeState(); }
 }
 
 void PlayerParaseilMoveState::Enter(void)
@@ -127,7 +127,7 @@ void PlayerParaseilMoveState::Update(void)
 			// 開いたフレームの入力は「開く」で使い切ってる
 			isJustEntered = false;
 		}
-		else if (Input::GetIns().GetInfo(KEY_TYPE::PlayerJump).down) {
+		else if (Input::GetIns().GetInfo(KEY_TYPE::PlayerSkyRise).down) {
 			changeStateIdle();
 			break;
 		}

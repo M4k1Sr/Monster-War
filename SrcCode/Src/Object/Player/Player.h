@@ -325,6 +325,9 @@ private:
 
 	bool isTired;
 
+	// 状態
+	STATE state;
+
 #pragma region ダメージ関係変数・関数
 
 	// ダメージを受けたか判定
@@ -385,8 +388,14 @@ private:
 
 #pragma endregion
 
-#pragma region スカイライズスキル系変数
+#pragma region スカイライズスキル系変数・関数
 	
+	// スキルが発動できるか
+	bool isOnSkill;
+
+	// スキルゲージ
+	float skillGage;
+
 	// パラセール描画判定
 	bool isParaseilDraw;
 
@@ -395,6 +404,9 @@ private:
 	
 	// ジャンプボタンがホールドされているか検知
 	bool isCrouchHold;
+
+	// スキル回復
+	void SkillRecovery(void);
 
 #pragma endregion
 };

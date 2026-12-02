@@ -76,8 +76,8 @@ void PlayerBackFlipState::OwnStateConditionUpdate(void)
 	// ターゲット対象がいなければreturn
 	if (lockOnTarget == nullptr) { return; }
 
-	// ロックオンをしている間に、ジャンプ入力があれば遷移
-	if (InputManager::GetIns().GetInfo(KEY_TYPE::PlayerJump).now) {
+	// ロックオンをしている間に、ジャンプ(スカイライズキー)入力があれば遷移
+	if (InputManager::GetIns().GetInfo(KEY_TYPE::PlayerSkyRise).now) {
 		OwnChangeState();
 	}
 }

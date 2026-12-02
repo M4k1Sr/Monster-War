@@ -52,9 +52,9 @@ void InputManager::Init(void)
 	SET_C_BUTTON(KEY_TYPE::PlayerMoveLeft, XINPUT_BUTTON_DPAD_LEFT);
 	SET_C_OTHERS(KEY_TYPE::PlayerMoveLeft, CONTROLLER_OTHERS::LeftstickLeft);
 
-	// ジャンプ
-	SET_KEYBOARD(KEY_TYPE::PlayerJump, KEY_INPUT_SPACE);
-	SET_C_BUTTON(KEY_TYPE::PlayerJump, XINPUT_BUTTON_A);
+	//// ジャンプ
+	//SET_KEYBOARD(KEY_TYPE::PlayerJump, KEY_INPUT_SPACE);
+	//SET_C_BUTTON(KEY_TYPE::PlayerJump, XINPUT_BUTTON_A);
 
 	// 全力ダッシュ
 	SET_KEYBOARD(KEY_TYPE::PlayerFastDash, KEY_INPUT_LSHIFT);
@@ -64,10 +64,10 @@ void InputManager::Init(void)
 	SET_MOUSE_BUTTON(KEY_TYPE::PlayerAttackSlash, MOUSE_INPUT_LEFT);
 
 	// スカイライズ
-	SET_KEYBOARD(KEY_TYPE::PlayerSkyRise, KEY_INPUT_R);
+	SET_KEYBOARD(KEY_TYPE::PlayerSkyRise, KEY_INPUT_SPACE);
 	SET_C_BUTTON(KEY_TYPE::PlayerSkyRise, XINPUT_BUTTON_X);
 
-	// 弓操作
+	// 弓操作	
 	SET_KEYBOARD(KEY_TYPE::PlayerBow, KEY_INPUT_E);
 	SET_C_OTHERS(KEY_TYPE::PlayerBow, CONTROLLER_OTHERS::RightTrigger);
 
