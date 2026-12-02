@@ -151,7 +151,18 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     </FxCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Src\Object\Enemy\IceGeira\IceGeira.cpp" />
     <ClCompile Include="Src\Object\Common\MotionController\ParaseilMotionController.cpp" />
+    <ClCompile Include="Src\Object\Enemy\IceGeira\State\IceGeiraAttackState.cpp" />
+    <ClCompile Include="Src\Object\Enemy\IceGeira\State\IceGeiraDieState.cpp" />
+    <ClCompile Include="Src\Object\Enemy\IceGeira\State\IceGeiraIdleState.cpp" />
+    <ClCompile Include="Src\Object\Enemy\IceGeira\State\IceGeiraMoveState.cpp" />
+    <ClCompile Include="Src\Object\Enemy\IceGeira\State\IceGeiraReactState.cpp" />
+    <ClCompile Include="Src\Object\Enemy\IceGeira\State\IceGeiraRoarState.cpp" />
+    <ClCompile Include="Src\Object\Enemy\IceGeira\State\IceGeiraTornadoState.cpp" />
+    <ClCompile Include="Src\Object\Enemy\IceGeira\State\IceGeiraWarpState.cpp" />
+    <ClCompile Include="Src\Object\Enemy\IceGeira\Weapon\IceGeiraIcicle.cpp" />
+    <ClCompile Include="Src\Object\Enemy\IceGeira\Weapon\IceGeiraTornado.cpp" />
     <ClCompile Include="Src\Object\Player\State\PlayerBowState.cpp" />
     <ClCompile Include="Src\Object\Player\State\PlayerFlyingState.cpp" />
     <ClCompile Include="Src\Manager\Collision\ContactSolver.cpp" />
@@ -249,9 +260,21 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     <ClCompile Include="Src\Scene\Title\TitleScene.cpp" />
     <ClCompile Include="Src\Object\Stage\Stage.cpp" />
     <ClCompile Include="Src\Scene\StageSelect\StageSelectScene.cpp" />
+    <ClCompile Include="Src\Object\Enemy\IceGeira\WeakPoint\WeakPoint.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Src\Object\Enemy\IceGeira\IceGeira.h" />
     <ClInclude Include="Src\Object\Common\MotionController\ParaseilMotionController.h" />
+    <ClInclude Include="Src\Object\Enemy\IceGeira\State\IceGeiraAttackState.h" />
+    <ClInclude Include="Src\Object\Enemy\IceGeira\State\IceGeiraDieState.h" />
+    <ClInclude Include="Src\Object\Enemy\IceGeira\State\IceGeiraIdleState.h" />
+    <ClInclude Include="Src\Object\Enemy\IceGeira\State\IceGeiraMoveState.h" />
+    <ClInclude Include="Src\Object\Enemy\IceGeira\State\IceGeiraReactState.h" />
+    <ClInclude Include="Src\Object\Enemy\IceGeira\State\IceGeiraRoarState.h" />
+    <ClInclude Include="Src\Object\Enemy\IceGeira\State\IceGeiraTornadoState.h" />
+    <ClInclude Include="Src\Object\Enemy\IceGeira\State\IceGeiraWarpState.h" />
+    <ClInclude Include="Src\Object\Enemy\IceGeira\Weapon\IceGeiraIcicle.h" />
+    <ClInclude Include="Src\Object\Enemy\IceGeira\Weapon\IceGeiraTornado.h" />
     <ClInclude Include="Src\Object\Player\State\PlayerBowState.h" />
     <ClInclude Include="Src\Object\Player\State\PlayerFlyingState.h" />
     <ClInclude Include="Src\Manager\Collision\ContactSolver.h" />
@@ -376,6 +399,7 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     <ClInclude Include="Src\Utility\Utility.h" />
     <ClInclude Include="Src\Object\Stage\Stage.h" />
     <ClInclude Include="Src\Scene\StageSelect\StageSelectScene.h" />
+    <ClInclude Include="Src\Object\Enemy\IceGeira\WeakPoint\WeakPoint.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Data\Shader\BrightPassPS.cso" />

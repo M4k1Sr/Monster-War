@@ -32,6 +32,9 @@ enum class COLLIDER_TAG
 	PlayerWeaponItem,
 
 	Enemy,
+	EnemyWeak,
+	EnemyIcicle,
+	EnemyTornado,
 	GobKingSwing,
 
 	Stage,

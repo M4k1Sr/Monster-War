@@ -498,6 +498,8 @@ void Player::Load(void)
 	RegisterStateTransition(STATE::Idle, STATE::Flying);
 	// 「移動状態」->「吹っ飛び状態」の自動遷移登録
 	RegisterStateTransition(STATE::Move, STATE::Flying);
+	//// 「ジャンプ状態」->「吹っ飛び状態」の自動遷移登録
+	//RegisterStateTransition(STATE::Jump, STATE::Flying);
 	// 「攻撃(斬撃)状態」->「吹っ飛び状態」の自動遷移登録
 	RegisterStateTransition(STATE::AttackSlash, STATE::Flying);
 	// 「回転攻撃状態」->「吹っ飛び状態」の自動遷移登録
@@ -507,7 +509,6 @@ void Player::Load(void)
 	// 「スカイライズ状態」->「吹っ飛び状態」の自動遷移登録
 	RegisterStateTransition(STATE::SkyRise, STATE::Flying);
 
-
 	//// 「待機状態」->「ヒットリアクション状態」の自動遷移登録
 	//RegisterStateTransition(STATE::Idle, STATE::React);
 	//// 「移動状態」->「ヒットリアクション状態」の自動遷移登録
@@ -516,6 +517,9 @@ void Player::Load(void)
 	//RegisterStateTransition(STATE::AttackSlash, STATE::React);
 	//// 「回転攻撃状態」->「ヒットリアクション状態」の自動遷移登録
 	//RegisterStateTransition(STATE::AttackRollingSlash, STATE::React);
+	//// 「パラセール移動状態」->「弓矢攻撃状態」の自動遷移登録
+	//RegisterStateTransition(STATE::ParaseilMove, STATE::React);
+
 
 	//// 「待機状態」->「死亡状態」の自動遷移登録
 	//RegisterStateTransition(STATE::Idle, STATE::Flying);
@@ -545,6 +549,22 @@ void Player::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const C
 
 		// 死亡していたら不要
 		if (!IsDead()) { hitReact = true; }
+	}
+
+	// 氷柱の当たり判定
+	if (other.GetTag() == COLLIDER_TAG::EnemyIcicle) {
+		isImpact = true;
+		Damage(20);
+	}
+
+	// トルネードの当たり判定
+	if (other.GetTag() == COLLIDER_TAG::EnemyTornado) {
+		isImpact = true;
+		Damage(20);
+	}
+
+	if (other.GetTag() == COLLIDER_TAG::EnemyTornado) {
+		printfDx("frame:%d just:%d state:%d\n", (int)invincibleFrame, (int)justPhase, GetState());
 	}
 
 	// プロペラの当たり判定
@@ -762,7 +782,7 @@ void Player::SubDraw(void)
 		}
 	}
 
-	//DrawFormatString(300, 0, 0xffffff, "PlayerHP %d", hp);
+	DrawFormatString(300, 0, 0xffffff, "PlayerHP %d", hp);
 
 	//DrawFormatString(800, 150, 0xffffff, "posX:%.3f posY:%.3f posZ:%.3f", trans.pos.x, trans.pos.y, trans.pos.z);
 	//	const float global = TimeScale::Get();
