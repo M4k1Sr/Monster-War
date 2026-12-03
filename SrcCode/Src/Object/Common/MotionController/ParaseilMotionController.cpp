@@ -16,7 +16,7 @@ void ParaseilMotionController::Update(float timeScale)
 
     Vector3 velocity = physicsBody->GetVelocity();
 
-    //  水平方向でゆっくり減速 airDrag＊時間によりマイナスされる。
+    // 水平方向でゆっくり減速 airDrag＊時間によりマイナスされる。
     // 入力が決まっているとき
     const float speed = std::sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
     if (speed > 0.0f && !hasInput) {

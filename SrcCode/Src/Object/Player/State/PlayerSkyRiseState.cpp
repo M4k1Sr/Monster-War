@@ -10,7 +10,7 @@
 
 PlayerSkyRiseState::PlayerSkyRiseState(
 	float UP_POWER,
-	float MAX_SKYRISE_HEIGHT,
+	const float MAX_SKYRISE_HEIGHT,
 
 	bool& isOnSkill,
 
@@ -34,34 +34,38 @@ PlayerSkyRiseState::PlayerSkyRiseState(
 	std::function<void(bool)> setGravityEnabled,
 
 	std::function<void(void)> changeStateIdle,
-	std::function<void(void)> changeStateParaseilMove
+	std::function<void(void)> changeStateParaseilMove,
+
+	std::function<void(void)> spawnSkyRiseWind
 ) :
-	UP_POWER(UP_POWER),
-	MAX_SKYRISE_HEIGHT(MAX_SKYRISE_HEIGHT),
+UP_POWER(UP_POWER),
+MAX_SKYRISE_HEIGHT(MAX_SKYRISE_HEIGHT),
 
-	HOLD_FRAME(30),
-	CHARGE_COMPLETE_FRAME(60),
+HOLD_FRAME(30),
+CHARGE_COMPLETE_FRAME(60),
 
-	isOnSkill(isOnSkill),
-	skillGage(skillGage),
-	isCrouchHold(isCrouchHold),
-	motion(motion),
-	isGround(isGround),
-	playerTrans(playerTrans),
+isOnSkill(isOnSkill),
+skillGage(skillGage),
+isCrouchHold(isCrouchHold),
+motion(motion),
+isGround(isGround),
+playerTrans(playerTrans),
 
-	playAnimeCrouch(playAnimeCrouch),
-	playAnimeHang(playAnimeHang),
-	isAnimeEnd(isAnimeEnd),
-	setParaseilDraw(setParaseilDraw),
-	setGravityEnabled(setGravityEnabled),
+playAnimeCrouch(playAnimeCrouch),
+playAnimeHang(playAnimeHang),
+isAnimeEnd(isAnimeEnd),
+setParaseilDraw(setParaseilDraw),
+setGravityEnabled(setGravityEnabled),
 
-	changeStateIdle(changeStateIdle),
-	changeStateParaseilMove(changeStateParaseilMove),
+changeStateIdle(changeStateIdle),
+changeStateParaseilMove(changeStateParaseilMove),
 
-	step(STEP::Crouch),
-	chargeCompleteFlg(false),
-	chargeFrame(0.0f),
-	riseStartY(0.0f)
+spawnSkyRiseWind(spawnSkyRiseWind),
+
+step(STEP::Crouch),
+chargeCompleteFlg(false),
+chargeFrame(0.0f),
+riseStartY(0.0f)
 {
 }
 
@@ -122,6 +126,9 @@ void PlayerSkyRiseState::Update(void)
 
 				// 開始位置を開始位置に渡す
 				riseStartY = playerTrans.pos.y;
+
+				// 足元に上昇気流を出す
+				spawnSkyRiseWind();
 
 				// 重力付与×
 				setGravityEnabled(false);

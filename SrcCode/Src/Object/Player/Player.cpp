@@ -261,6 +261,23 @@ void Player::Load(void)
 	// 最初は出さない
 	stormWind->Deactivate();
 
+	// スカイライズで出す上昇気流（使うたびに Spawn で足元に出す）
+	WindZoneParam skyRiseParam;
+	skyRiseParam.pos = trans.pos;						// 仮（Spawnで上書きする）
+	skyRiseParam.height = SKYRISE_WIND_LENGTH;
+	skyRiseParam.radius = SKYRISE_WIND_RADIUS;
+	skyRiseParam.power = SKYRISE_WIND_POWER;
+	skyRiseParam.maxRiseSpeed = SKYRISE_WIND_MAX_SPEED;
+	skyRiseParam.lifeTime = SKYRISE_WIND_TIME;			// この時間が過ぎたら自動で消える
+
+	skyRiseWind = new WindZone(skyRiseParam);
+
+	// 子アクターにして、更新・描画・解放をプレイヤーに任せる
+	AddChildActor(skyRiseWind);
+
+	// 最初は出していない状態にしておく
+	skyRiseWind->Deactivate();
+
 #pragma endregion
 
 #pragma region 状態設定
@@ -330,7 +347,7 @@ void Player::Load(void)
 		STATE::SkyRise,
 		new PlayerSkyRiseState(
 			20.0f,
-			2000.0f,
+			3000.0f,
 			isOnSkill,
 			skillGage,
 			isCrouchHold,
@@ -343,8 +360,8 @@ void Player::Load(void)
 			[&](bool draw) { paraseil->SetIsDraw(draw); },
 			[this](bool flg) { isGravity = flg; GetPhysicsBody()->SetGravityEnabled(flg); },
 			[&]() { ChangeState(STATE::Idle); },
-			[&]() { ChangeState(STATE::ParaseilMove); }
-		)
+			[&]() { ChangeState(STATE::ParaseilMove); },
+			[&]() { SpawnSkyRiseWind(); })
 	);
 
 	// 攻撃(斬撃)状態
@@ -951,6 +968,18 @@ void Player::UpdateWind(void)
 
 	// 自分の座標で、どれだけ風を受けているか聞く
 	currentWind = windQuery(trans.pos);
+}
+
+void Player::SpawnSkyRiseWind(void)
+{
+	// 気流がないときは何もしない
+	if (skyRiseWind == nullptr) { return; }
+
+	// 足元の少し下（出した瞬間から確実に気流の中に入るように）
+	const Vector3 pos = trans.pos - Vector3::Yonly(FOOT_OFFSET + SKYRISE_WIND_BELOW);
+
+	// 真上に向かって出す
+	skyRiseWind->Spawn(pos, Vector3(0.0f, 1.0f, 0.0f));
 }
 
 void Player::SkillRecovery(void)

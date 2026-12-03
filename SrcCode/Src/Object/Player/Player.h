@@ -40,8 +40,12 @@ public:
 	// 今フレーム受けている風の情報
 	const WindInfo& GetCurrentWind(void) const { return currentWind; }
 
+	// スカイライズで出す上昇気流（GameSceneで風の問い合わせに登録する用）
+	WindZone* GetSkyRiseWind(void) const { return skyRiseWind; }
+
 	// 横向きの気流
 	WindZone* GetStormWind(void) const { return stormWind; }
+
 
 private:
 	
@@ -414,6 +418,25 @@ private:
 
 #pragma region スカイライズスキル系変数・関数
 	
+	// 気流の長さ（上昇の最大高さ2000より長くして、パラセールを開いたあとも少し押し上げる）
+	static constexpr float SKYRISE_WIND_LENGTH = 3000.0f;
+	// 気流が出ている時間（フレーム）
+	static constexpr float SKYRISE_WIND_TIME = 240.0f;
+	// 気流の太さ（半径）
+	static constexpr float SKYRISE_WIND_RADIUS = 500.0f;
+	// 足元での風の強さ（1フレームあたりに足す速度）
+	static constexpr float SKYRISE_WIND_POWER = 1.5f;
+	// 上昇速度の上限（スカイライズの上昇速度と同じにして、切り替えでガクッとしないように）
+	static constexpr float SKYRISE_WIND_MAX_SPEED = 20.0f;
+	// 足元のどれだけ下から出すか
+	static constexpr float SKYRISE_WIND_BELOW = 50.0f;
+
+	// スカイライズで出す上昇気流（子アクターとして持つ）
+	WindZone* skyRiseWind = nullptr;
+
+	// 足元に上昇気流を出す（SkyRiseState から呼ばれる）
+	void SpawnSkyRiseWind(void);
+
 	// スキルが発動できるか
 	bool isOnSkill;
 

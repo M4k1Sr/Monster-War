@@ -37,7 +37,9 @@ public:
 		std::function<void(bool)> setGravityEnabled,
 
 		std::function<void(void)> changeStateIdle,
-		std::function<void(void)> changeStateParaseilMove
+		std::function<void(void)> changeStateParaseilMove,
+
+		std::function<void(void)> spawnSkyRiseWind
 	);
 
 	~PlayerSkyRiseState()override = default;
@@ -73,7 +75,7 @@ private:
 
 	// スキル発動ができる
 	bool& isOnSkill;
-	
+
 	// スキルゲージ
 	float& skillGage;
 
@@ -108,6 +110,9 @@ private:
 	// パラセール移動状態に行く関数のポインタ
 	const std::function<void(void)> changeStateParaseilMove;
 
+	// 足元に上昇気流を出す関数のポインタ（生成自体はプレイヤー側）
+	const std::function<void(void)> spawnSkyRiseWind;
+
 #pragma endregion
 
 	// スキルステップ
@@ -131,7 +136,5 @@ private:
 
 	// 上昇値
 	float riseStartY;
-
-
 
 };

@@ -110,6 +110,10 @@ void GameScene::SubPostLoad(void)
 	WindZone* stormWind = ActorSerch<Player>(actors)->GetStormWind();
 	if (stormWind != nullptr) { windZones.push_back(stormWind); }
 
+	// スカイライズの上昇気流も、風の問い合わせに入れる
+	WindZone* skyRiseWind = ActorSerch<Player>(actors)->GetSkyRiseWind();
+	if (skyRiseWind != nullptr) { windZones.push_back(skyRiseWind); }
+
 	// プレイヤーに「この座標でどれだけ風を受けるか」を聞く関数を渡す
 	ActorSerch<Player>(actors)->SetWindQuery(
 		[this](const Vector3& pos)
