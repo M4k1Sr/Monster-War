@@ -95,6 +95,7 @@ void WindMill::Load(void)
 	// 風車と同じ場所から真上に伸びる気流
 	WindZoneParam windParam;
 	windParam.pos = param.pos;
+	windParam.direction = baseQuaternion.Rotate(Vector3(0.0f, 1.0f, 0.0f));
 	windParam.height = param.windHeight;
 	windParam.radius = param.windRadius;
 	windParam.power = WIND_POWER;
@@ -120,7 +121,7 @@ void WindMill::SubUpdate(void)
 
 	// Y軸回転を設置角度に掛け合わせて反映
 	const Quaternion spin = Quaternion::FromEulerXZY(Vector3::Yonly(spinAngle));
-	trans.SetLocalRotation(spin * baseQuaternion);
+	trans.SetLocalRotation(baseQuaternion * spin);
 	trans.Attach();
 }
 

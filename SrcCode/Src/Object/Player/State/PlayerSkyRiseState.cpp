@@ -72,7 +72,7 @@ void PlayerSkyRiseState::OwnStateConditionUpdate(void)
 	// ジャンプ後にしゃがみ状態になる
 	// 自分の状態に遷移する条件関数(スカイライズ)※Rキー発動
 	// 原作は予期しないところでスキル発動という不満があったので別のキーに割り当て(私も思ってた)
-	if (isOnSkill && Input::GetIns().IsHoldTrigger(KEY_TYPE::PlayerSkyRise, HOLD_FRAME)) {
+	if (isGround && isOnSkill && Input::GetIns().IsHoldTrigger(KEY_TYPE::PlayerSkyRise, HOLD_FRAME)) {
 		OwnChangeState();
 	}
 }
@@ -128,7 +128,6 @@ void PlayerSkyRiseState::Update(void)
 
 				// 上昇値加算
 				motion.SetVerticalVelocity(UP_POWER);
-				//motion.ApplyImpulse(2.0f);
 
 				// 描画判定をtrue
 				setParaseilDraw(true);

@@ -4,12 +4,13 @@
 
 // 上昇気流の生成パラメータ
 struct WindZoneParam {
-	Vector3 pos;				// 足元の座標（ここから真上に気流が伸びる）
-	float height;				// 気流の高さ（足元からてっぺんまで）
-	float radius;				// 気流の半径
-	float power;				// 足元での上昇の強さ（1フレームあたりに足す上向きの速度）
-	float maxRiseSpeed;			// 気流の中で出せる上昇速度の上限
-	float lifeTime = -1.0f;		// 消えるまでのフレーム数（-1なら消えない）
+	Vector3 pos;										// 足元の座標（ここから direction の向きに気流が伸びる）
+	Vector3 direction = Vector3(0.0f, 1.0f, 0.0f);		// 風の向き（コンストラクタで正規化する。初期値は真上）
+	float height;										// 気流の長さ（足元から先端まで）
+	float radius;										// 気流の半径
+	float power;										// 足元での風の強さ（1フレームあたりに足す速度）
+	float maxRiseSpeed;									// 気流の中で出せる速度の上限
+	float lifeTime = -1.0f;								// 消えるまでのフレーム数（-1なら消えない）
 };
 
 // 上昇気流
@@ -71,6 +72,9 @@ private:
 
 	// 描画（仮の見た目）
 	void SubDraw(void) override;
+
+	// 気流中にいるかの判定し、軸に沿った位置を計算
+	bool CalcAxisT(const Vector3& pos, float& outT) const;
 
 	// 螺旋の回る速さ（1フレームあたりのラジアン）
 	static constexpr float SPIN_SPEED = 0.08f;

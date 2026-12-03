@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "../../../Application/Application.h"
+
 #include "../../../Utility/Utility.h"
 
 WindZone::WindZone(const WindZoneParam& param)
@@ -13,6 +15,11 @@ WindZone::WindZone(const WindZoneParam& param)
 	, spin(0.0f)
 {
 	trans.pos = param.pos;
+
+	// 風の向きを正規化（長さ0なら真上にしておく）
+	const float dirLen = this->param.direction.Length();
+	if (dirLen > 0.0001f) { this->param.direction = this->param.direction / dirLen; }
+	else { this->param.direction = Vector3(0.0f, 1.0f, 0.0f); }
 }
 
 void WindZone::Load(void)
@@ -26,36 +33,22 @@ void WindZone::Load(void)
 
 Vector3 WindZone::GetWindForce(const Vector3& pos) const
 {
-	// 止まっている・高さが0なら風はない
-	if (!isActive || param.height <= 0.0f) { return Vector3(); }
+	// 気流の外なら風はない
+	float t = 0.0f;
+	if (!CalcAxisT(pos, t)) { return Vector3(); }
 
-	// 足元からどれだけ上にいるか
-	const float t = pos.y - param.pos.y;
-	if (t < 0.0f || t > param.height) { return Vector3(); }
-
-	// 気流の中心軸からの横方向の距離（XZ平面で比べる）
-	const float dx = pos.x - param.pos.x;
-	const float dz = pos.z - param.pos.z;
-	if (dx * dx + dz * dz > param.radius * param.radius) { return Vector3(); }
-
-	// てっぺんに近づくほど弱くする（てっぺんで0）
+	// 先端に近づくほど弱くする（先端で0）
 	// 2乗にして、途中まではしっかり押し上げ、上のほうでふわっと止まるようにする
 	const float rate = std::clamp(t / param.height, 0.0f, 1.0f);
 	const float power = param.power * (1.0f - rate * rate);
 
-	return Vector3::Yonly(power);
+	return param.direction * power;
 }
 
 bool WindZone::IsInside(const Vector3& pos) const
 {
-	if (!isActive) { return false; }
-
-	const float t = pos.y - param.pos.y;
-	if (t < 0.0f || t > param.height) { return false; }
-
-	const float dx = pos.x - param.pos.x;
-	const float dz = pos.z - param.pos.z;
-	return dx * dx + dz * dz <= param.radius * param.radius;
+	float t = 0.0f;
+	return CalcAxisT(pos, t);
 }
 
 void WindZone::Activate(void)
@@ -93,8 +86,23 @@ void WindZone::SubDraw(void)
 {
 	if (!isActive) { return; }
 
+	const Vector3& dir = param.direction;
+
 	const Vector3 bottom = param.pos;
-	const Vector3 top = param.pos + Vector3::Yonly(param.height);
+	const Vector3 top = param.pos + dir * param.height;
+
+	// ===== 気流の向きに垂直な2本の軸を作る =====
+	// 基準ベクトル：普段は真上。気流がほぼ真上・真下を向いているときは
+	// 外積が0になってしまうので、真横を基準にする
+	const Vector3 ref = (std::fabs(dir.y) > 0.99f)
+		? Vector3(1.0f, 0.0f, 0.0f)
+		: Vector3(0.0f, 1.0f, 0.0f);
+
+	// 1本目：気流の向きと基準の両方に垂直な軸
+	const Vector3 right = dir.Cross(ref).Normalized();
+
+	// 2本目：気流の向きと1本目の両方に垂直な軸（どちらも長さ1なので正規化不要）
+	const Vector3 up2 = right.Cross(dir);
 
 	// ===== 本体：うっすら見える半透明のカプセル =====
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, BODY_ALPHA);
@@ -104,6 +112,9 @@ void WindZone::SubDraw(void)
 
 	// ===== 風の流れ：ゆっくり回る螺旋の線 =====
 	const unsigned int lineColor = GetColor(230, 255, 240);
+
+	// 竜巻と違って太さは一定（まっすぐ伸びる柱）
+	const float lineR = param.radius * 0.8f;
 
 	for (int s = 0; s < SPIRAL_NUM; s++)
 	{
@@ -115,17 +126,45 @@ void WindZone::SubDraw(void)
 			const float rate = (float)i / SPIRAL_DIV;
 			const float angle = baseAngle + DX_TWO_PI_F * SPIRAL_TURN * rate;
 
-			// 竜巻と違って太さは一定（まっすぐ立ち上る柱）
-			const float lineR = param.radius * 0.8f;
-
-			const Vector3 now = bottom + Vector3(
-				std::sin(angle) * lineR,
-				param.height * rate,
-				std::cos(angle) * lineR
-			);
+			// 気流の向きに進みながら、垂直な2本の軸で円を描く
+			const Vector3 now = bottom
+				+ dir * (param.height * rate)
+				+ right * (std::sin(angle) * lineR)
+				+ up2 * (std::cos(angle) * lineR);
 
 			if (i > 0) { DrawLine3D(prev.ToVECTOR(), now.ToVECTOR(), lineColor); }
 			prev = now;
 		}
 	}
+
+	// ===== デバッグ：気流の向きを矢印っぽく表示 =====
+	if (App::GetIns().IsDrawDebug())
+	{
+		// 足元から向きに沿って赤い線
+		const Vector3 arrowEnd = bottom + dir * (param.radius * 2.0f);
+		DrawLine3D(bottom.ToVECTOR(), arrowEnd.ToVECTOR(), GetColor(255, 0, 0));
+		DrawSphere3D(arrowEnd.ToVECTOR(), 30.0f, 8, GetColor(255, 0, 0), GetColor(255, 0, 0), TRUE);
+	}
+}
+
+bool WindZone::CalcAxisT(const Vector3& pos, float& outT) const
+{
+	// 止まっている・長さが0なら気流はない
+	if (!isActive || param.height <= 0.0f) { return false; }
+
+	// 足元から軸に沿ってどれだけ進んだ位置か
+	const float t = (pos - param.pos).Dot(param.direction);
+	if (t < 0.0f || t > param.height) { return false; }
+
+	// 軸上で一番近い点
+	const Vector3 closest = param.pos + param.direction * t;
+
+	// 軸からのズレ（軸に垂直な成分）
+	const Vector3 offset = pos - closest;
+
+	// 軸からの距離を2乗同士で比べる
+	if (offset.Dot(offset) > param.radius * param.radius) { return false; }
+
+	outT = t;
+	return true;
 }

@@ -400,7 +400,7 @@ private:
 
     // 下方向への最大落下速度。
     // 初期値は100.0。
-    float maxFallSpeed = 100.0f;
+    float maxFallSpeed = 60.0f;
 
     // 1フレームあたりの水平方向の速度減衰率。
     // 初期値は0.05。

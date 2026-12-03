@@ -207,21 +207,28 @@ void ParaseilMotionController::ApplyWind(const Vector3& force, float maxRiseSpee
     const float timeScale = CurrentTimeScale();
     if (timeScale <= 0.0f) return;
 
-    // 上向きの力がなければ何もしない
-    if (force.y <= 0.0f) return;
+    // 風力がなければ何もしない（ベクトルなので長さで判定）
+    if (force.LengthSq() <= 0.0001f) return;
 
+    const float forceLen = std::sqrt(force.LengthSq());
+    const Vector3 dir = force / forceLen;
+
+    // 現在の速度
     Vector3 v = physicsBody->GetVelocity();
 
-    // すでに上限の速さで上昇しているなら、これ以上足さない
-    if (v.y >= maxRiseSpeed) return;
+    // 風向きの進んでいる成分
+    const float current = v.Dot(dir);
 
-    // 今フレームに足す上向きの速度
-    float add = force.y * timeScale;
+    // すでに上限の速さで動いているなら、これ以上足さない
+    if (current >= maxRiseSpeed) return;
+
+    // 今フレームに足す風向きの速度
+    float add = forceLen *timeScale;
 
     // 足すと上限を超える場合は、上限ぴったりになる分だけ足す
-    if (v.y + add > maxRiseSpeed) { add = maxRiseSpeed - v.y; }
+    if (current + add > maxRiseSpeed) { add = maxRiseSpeed - current; }
 
-    v.y += add;
+    v += dir * add;
     physicsBody->SetVelocity(v);
 
 }

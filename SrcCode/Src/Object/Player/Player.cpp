@@ -286,7 +286,7 @@ void Player::Load(void)
 			[this]() { ChangeMotionController((int)MOTION::Paraseil); },
 			[this]() { ChangeMotionController((int)MOTION::Ground); },
 			[this](bool flg) { isGravity = flg; GetPhysicsBody()->SetGravityEnabled(flg); },
-			[&]() { return GetCurrentWind(); }
+			[&]() -> const WindInfo& { return GetCurrentWind(); }
 		)
 	);
 

@@ -19,7 +19,7 @@ public:
 	static constexpr float DEFAULT_CONTROLLER_ROT_SENSI = 1.0f;
 
 	// カメラ移動における補間数値のデフォルト値
-	static constexpr float DEFAULT_SMOOTH_CAMERA_MOVE_RATE = 0.25f;
+	static constexpr float DEFAULT_SMOOTH_CAMERA_MOVE_RATE = 0.75f;
 
 	/// <summary>
 	/// コンストラクタ
