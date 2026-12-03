@@ -67,6 +67,10 @@ void InputManager::Init(void)
 	SET_KEYBOARD(KEY_TYPE::PlayerSkyRise, KEY_INPUT_SPACE);
 	SET_C_BUTTON(KEY_TYPE::PlayerSkyRise, XINPUT_BUTTON_X);
 
+	// ストームスキル
+	SET_KEYBOARD(KEY_TYPE::PlayerStorm, KEY_INPUT_R);
+	SET_C_BUTTON(KEY_TYPE::PlayerStorm, XINPUT_BUTTON_B);
+
 	// 弓操作	
 	SET_KEYBOARD(KEY_TYPE::PlayerBow, KEY_INPUT_E);
 	SET_C_OTHERS(KEY_TYPE::PlayerBow, CONTROLLER_OTHERS::RightTrigger);

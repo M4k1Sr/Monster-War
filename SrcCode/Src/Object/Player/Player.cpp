@@ -48,6 +48,8 @@
 #include "State/PlayerFlyingState.h"
 #include "State/PlayerDieState.h"
 
+#include "../../Object/Stage/Wind/WindZone.h"
+
 Player::Player()
 	:
 	CharacterBase("Data/Parameter/Player/"),
@@ -242,6 +244,24 @@ void Player::Load(void)
 
 #pragma endregion
 
+#pragma region ストームの生成
+
+	WindZoneParam stormParam;
+	stormParam.pos = trans.pos;
+	stormParam.height = STORM_WIND_LENGTH;
+	stormParam.radius = STORM_WIND_RADIUS;
+	stormParam.power = STORM_WIND_POWER;
+	stormParam.maxRiseSpeed = STORM_WIND_MAX_SPEED;
+	stormParam.lifeTime = STORM_WIND_TIME;
+
+	stormWind = new WindZone(stormParam);
+
+	AddChildActor(stormWind);
+
+	// 最初は出さない
+	stormWind->Deactivate();
+
+#pragma endregion
 
 #pragma region 状態設定
 
@@ -286,7 +306,8 @@ void Player::Load(void)
 			[this]() { ChangeMotionController((int)MOTION::Paraseil); },
 			[this]() { ChangeMotionController((int)MOTION::Ground); },
 			[this](bool flg) { isGravity = flg; GetPhysicsBody()->SetGravityEnabled(flg); },
-			[&]() -> const WindInfo& { return GetCurrentWind(); }
+			[&]() -> const WindInfo& { return GetCurrentWind(); },
+			[&](const Vector3& dir) { UseStormWind(dir); }
 		)
 	);
 
@@ -689,6 +710,12 @@ void Player::SubUpdate(void)
 	// スキルゲージ回復
 	SkillRecovery();
 
+	// ストームの技のクールタイムを減らす（← 追加）
+	if (stormCoolTimer > 0.0f) {
+		stormCoolTimer -= GetTimeScale();
+		if (stormCoolTimer < 0.0f) { stormCoolTimer = 0.0f; }
+	}
+
 	// スタミナ回復
 	UpdateStamina();
 
@@ -936,6 +963,43 @@ void Player::SkillRecovery(void)
 	
 	// スキル使用時以外スキルがだんだん回復する。
 	if (GetState() != static_cast<int>(STATE::SkyRise)) {
-		skillGage = skillGage + 0.6f;
+		skillGage = skillGage + 1.0f;
 	}
+}
+
+void Player::UseStormWind(const Vector3& inputDir)
+{
+	// ないとき何もしない
+	if (stormWind == nullptr) return;
+
+	// クールタイムが0より大きければ何もしない
+	if (stormCoolTimer > 0.0f) return;
+
+	// 入力を入れる
+	// Y値は0にする
+	Vector3 dir = inputDir;
+	dir.y = 0.0f;
+
+	// スティックを倒していないときは、プレイヤーの前方向に出す
+	if (dir.LengthSq() <= 0.0001f)
+	{
+		dir = trans.rotation.Rotate(Vector3(0.0f, 0.0f, 1.0f));
+		dir.y = 0.0f;
+
+		// 前方向も取れなかったら（念のため）出さない
+		if (dir.LengthSq() <= 0.0001f) { return; }
+	}
+
+	// 長さを1にする（スティックの倒し具合で位置がズレないように）
+	dir.Normalize();
+
+	// 生成位置：プレイヤーの少し後ろ（出した瞬間から気流の中に入るように）
+	const Vector3 pos = trans.pos - dir * STORM_WIND_BACK;
+
+	// 生成
+	stormWind->Spawn(pos, dir);
+
+	// クールタイム設定
+	stormCoolTimer = STORM_COOL_TIME;
+
 }

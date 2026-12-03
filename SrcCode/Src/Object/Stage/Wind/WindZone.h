@@ -53,6 +53,9 @@ public:
 	// 気流が出ているか
 	bool IsActive(void) const { return isActive; }
 
+	// 風生成
+	void Spawn(const Vector3& pos, const Vector3& direction);
+
 private:
 
 	// 生成パラメータ

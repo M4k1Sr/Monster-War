@@ -90,12 +90,12 @@ void GameScene::SubPostLoad(void)
 	// 風を起こすための風車
 	const WindMillParam windMills[] = {
 
-		{Vector3{-2500.0f, 2000.0f, -2200.0f}, Vector3{90.0f, 0.0f, 0.0f}, 0.15f, 5000.0f, 800.0f },
-		
+		{Vector3{-2500.0f,-610.0f,-2200.0f},Vector3{},0.15f,10000.0f,1500.0f },
 		{Vector3{3100.0f,-610.0f,1700.0f},Vector3{},0.15f,10000.0f,1500.0f },
 		{Vector3{-2500.0f,-610.0f,1700.0f},Vector3{},0.15f,10000.0f,1500.0f },
 		{Vector3{3100.0f,-610.0f,-2200.0f},Vector3{},0.15f,10000.0f,1500.0f },
 	};
+
 	for (const auto& p : windMills) {
 		WindMill* windMill = new WindMill(p);
 
@@ -105,6 +105,10 @@ void GameScene::SubPostLoad(void)
 		WindZone* windZone = windMill->GetWindZone();
 		if (windZone != nullptr) { windZones.push_back(windZone); }
 	}
+
+	// ストームも受け取る
+	WindZone* stormWind = ActorSerch<Player>(actors)->GetStormWind();
+	if (stormWind != nullptr) { windZones.push_back(stormWind); }
 
 	// プレイヤーに「この座標でどれだけ風を受けるか」を聞く関数を渡す
 	ActorSerch<Player>(actors)->SetWindQuery(

@@ -37,7 +37,9 @@ PlayerParaseilMoveState::PlayerParaseilMoveState(
 
 	std::function<void(bool)> setGravityEnabled,
 
-	std::function<const WindInfo& (void)> getWind
+	std::function<const WindInfo& (void)> getWind,
+	
+	std::function<void(const Vector3&)> useStormWind
 ) :
 	ACCEL_MAX(ACCEL_MAX),
 	PARASEIL_OPEN_HEIGHT(PARASEIL_OPEN_HEIGHT),
@@ -66,6 +68,8 @@ PlayerParaseilMoveState::PlayerParaseilMoveState(
 	setGravityEnabled(setGravityEnabled),
 
 	getWind(getWind),
+
+	useStormWind(useStormWind),
 
 	isJustEntered(false),
 
@@ -126,6 +130,11 @@ void PlayerParaseilMoveState::Update(void)
 			// 移動
 			motion.ApplyInput(inputVec);
 
+		}
+
+		// ストームキーが押されたとき
+		if (Input::GetIns().GetInfo(KEY_TYPE::PlayerStorm).down) {
+			useStormWind(inputVec);
 		}
 
 		// 上昇気流に乗る

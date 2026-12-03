@@ -29,7 +29,8 @@ public:
 		std::function<void(void)> activateParaseilMotion,
 		std::function<void(void)> activateGroundMotion,
 		std::function<void(bool)> setGravityEnabled,
-		std::function<const WindInfo& (void)> getWind
+		std::function<const WindInfo& (void)> getWind,
+		std::function<void(const Vector3&)> useStormWind
 	);
 
 	~PlayerParaseilMoveState()override = default;
@@ -99,6 +100,9 @@ private:
 
 	// 風をもらうためのポインタ
 	const std::function<const WindInfo& (void)> getWind;
+
+	// 風生成のポインタ
+	const std::function<void(const Vector3&)> useStormWind;
 
 #pragma endregion
 

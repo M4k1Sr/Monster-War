@@ -65,6 +65,9 @@ public:
 		// スカイライズ
 		PlayerSkyRise,
 
+		// ストームスキル
+		PlayerStorm,
+
 		// 弓操作
 		PlayerBow,
 

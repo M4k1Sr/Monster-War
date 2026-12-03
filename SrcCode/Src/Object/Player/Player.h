@@ -8,6 +8,8 @@
 
 class EnemyManager;
 
+class WindZone;
+
 class Paraseil;
 class King_Sword;
 class Arrow;
@@ -37,6 +39,9 @@ public:
 
 	// 今フレーム受けている風の情報
 	const WindInfo& GetCurrentWind(void) const { return currentWind; }
+
+	// 横向きの気流
+	WindZone* GetStormWind(void) const { return stormWind; }
 
 private:
 	
@@ -426,6 +431,34 @@ private:
 
 	// スキル回復
 	void SkillRecovery(void);
+
+#pragma endregion
+
+#pragma region 横向きの風スキル
+
+	// 気流の長さ（足元から先端まで）
+	static constexpr float STORM_WIND_LENGTH = 3000.0f;
+	// 気流が出ている時間
+	static constexpr float STORM_WIND_TIME = 60.0f;
+	// 気流の太さ（半径）
+	static constexpr float STORM_WIND_RADIUS = 400.0f;
+	// 足元での風の強さ（1フレームあたりに足す速度）
+	static constexpr float STORM_WIND_POWER = 4.0f;
+	// 風向きの速度の上限
+	static constexpr float STORM_WIND_MAX_SPEED = 20.0f;
+	// プレイヤーのどれだけ後ろから気流を出すか
+	static constexpr float STORM_WIND_BACK = 100.0f;
+	// クールタイム
+	static constexpr float STORM_COOL_TIME = 180.0f;
+
+	// ストームの技で出す気流（子アクターとして持つ）
+	WindZone* stormWind = nullptr;
+
+	// クールタイムの残り（0なら使える）
+	float stormCoolTimer = 0.0f;
+
+	// ストームの技を使う
+	void UseStormWind(const Vector3& inputDir);
 
 #pragma endregion
 

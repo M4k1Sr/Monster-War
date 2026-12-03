@@ -64,6 +64,19 @@ void WindZone::Deactivate(void)
 	SetIsDraw(false);
 }
 
+void WindZone::Spawn(const Vector3& pos, const Vector3& direction)
+{
+	// 風向きを正規化
+	if (direction.LengthSq() > 0.0001f) { param.direction = direction.Normalized(); }
+	else { param.direction = Vector3(0.0f, 1.0f, 0.0f); }
+
+	// 座標の更新
+	param.pos = pos;
+	trans.pos = pos;
+	Activate();
+
+}
+
 void WindZone::SubUpdate(void)
 {
 	if (!isActive) { return; }
@@ -144,6 +157,22 @@ void WindZone::SubDraw(void)
 		const Vector3 arrowEnd = bottom + dir * (param.radius * 2.0f);
 		DrawLine3D(bottom.ToVECTOR(), arrowEnd.ToVECTOR(), GetColor(255, 0, 0));
 		DrawSphere3D(arrowEnd.ToVECTOR(), 30.0f, 8, GetColor(255, 0, 0), GetColor(255, 0, 0), TRUE);
+	}
+
+	if (App::GetIns().IsDrawDebug())
+	{
+		const unsigned int startColor = GetColor(255, 0, 0);	// 出発点：赤
+		const unsigned int endColor = GetColor(0, 120, 255);	// 終点：青
+
+		// 出発点（足元）
+		DrawSphere3D(bottom.ToVECTOR(), 40.0f, 8, startColor, startColor, TRUE);
+
+		// 終点（先端）
+		DrawSphere3D(top.ToVECTOR(), 40.0f, 8, endColor, endColor, TRUE);
+
+		// 足元から向きに沿って赤い線（向きの確認用）
+		const Vector3 arrowEnd = bottom + dir * (param.radius * 2.0f);
+		DrawLine3D(bottom.ToVECTOR(), arrowEnd.ToVECTOR(), startColor);
 	}
 }
 
