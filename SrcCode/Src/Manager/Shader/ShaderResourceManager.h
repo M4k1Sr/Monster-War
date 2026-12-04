@@ -178,6 +178,12 @@ private:
 		},
 	#pragma endregion
 
+		// ワープホール
+		{
+			VERTEX_SHADER_TYPE::WarpHole,
+			"WarpHoleVS"
+		},
+
 		// 水面
 		{
 			VERTEX_SHADER_TYPE::Water,
@@ -220,6 +226,19 @@ private:
 		{
 			PIXEL_SHADER_TYPE::GoalField,
 			"GoalFieldPS"
+		},
+
+		// ワープホール
+		{
+			PIXEL_SHADER_TYPE::WarpHole,
+			"WarpHolePS"
+		},
+
+
+		// ワープホールのディゾルブ処理
+		{
+			PIXEL_SHADER_TYPE::WarpDissolve,
+			"WarpDissolvePS"
 		},
 
 		// 水面

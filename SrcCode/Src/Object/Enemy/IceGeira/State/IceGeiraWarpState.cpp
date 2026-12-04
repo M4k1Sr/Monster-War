@@ -110,10 +110,11 @@ void IceGeiraWarpState::UpdateVanish(void)
 	// この瞬間のプレイヤー位置で出現位置を確定（以降は動かさない）
 	warpPos = CalcWarpPos();
 
+	// どのワープでも予兆を出す（IceGeira側で出口ホールが開く）
+	isOmen = true;
+
 	if (warpPurpose == WARP_PURPOSE::ToRise)
 	{
-		isOmen = true;
-
 		// 上昇先もこの瞬間のプレイヤーの高さで確定
 		riseTargetY = (playerPos != nullptr)
 			? playerPos->y + RISE_OVERSHOOT
@@ -126,9 +127,8 @@ void IceGeiraWarpState::UpdateVanish(void)
 
 void IceGeiraWarpState::UpdateExit(void)
 {
-	// 突き上げのときだけ、予兆の間プレイヤーが避ける時間を待つ
-	const bool isWaitOmen = (warpPurpose == WARP_PURPOSE::ToRise);
-	if (isWaitOmen && stepTimer < OMEN_FRAME) { return; }
+	// 予兆（出口ホールが開く）の間待つ
+	if (stepTimer < OMEN_FRAME) { return; }
 
 	isOmen = false;
 

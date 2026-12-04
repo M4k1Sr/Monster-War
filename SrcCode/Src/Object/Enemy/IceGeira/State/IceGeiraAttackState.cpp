@@ -65,9 +65,6 @@ void IceGeiraAttackState::Update(void)
 {
 	const float timeScale = getTimeScale();
 
-	// 攻撃中はずっとプレイヤーの方を向く（移動はしない）
-	FacePlayer();
-
 	switch (step) {
 	case STEP::Windup:	 { UpdateWindup(timeScale);   break; }
 	case STEP::Shot:	 { UpdateShot(timeScale);     break; }
@@ -86,6 +83,10 @@ void IceGeiraAttackState::UpdateWindup(float timeScale)
 
 	if (stepTimer >= (float)WINDUP_FRAME) {
 		step = STEP::Shot;
+
+		// ずっとプレイヤーの方向を向き続けると不自然なので
+		// 初弾のうちにプレイヤーの方向を向いておく。
+		FacePlayer();
 
 		// 1本目は発射段階に入った瞬間に出す
 		stepTimer = (float)SHOT_INTERVAL;

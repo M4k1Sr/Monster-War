@@ -114,6 +114,9 @@
     <ClCompile Include="Src\Object\Enemy\IceGeira\Weapon\IceGeiraTornado.cpp" />
     <ClCompile Include="Src\Object\Stage\Wind\WindMill.cpp" />
     <ClCompile Include="Src\Object\Stage\Wind\WindZone.cpp" />
+    <ClCompile Include="Src\Object\Common\Shader\WarpHoleShader.cpp" />
+    <ClCompile Include="Src\Object\Enemy\IceGeira\WarpHole.cpp" />
+    <ClCompile Include="Src\Object\Common\Shader\WarpDissolveShader.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Src\Application\resource.h" />
@@ -257,6 +260,9 @@
     <ClInclude Include="Src\Object\Stage\Wind\WindMill.h" />
     <ClInclude Include="Src\Object\Stage\Wind\WindZone.h" />
     <ClInclude Include="Src\Object\Stage\Wind\WindInfo.h" />
+    <ClInclude Include="Src\Object\Common\Shader\WarpHoleShader.h" />
+    <ClInclude Include="Src\Object\Enemy\IceGeira\WarpHole.h" />
+    <ClInclude Include="Src\Object\Common\Shader\WarpDissolveShader.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Src\Shader\Common\Pixel\ModelFog.hlsli" />
@@ -378,6 +384,9 @@
     <FxCompile Include="Src\Shader\Default\DefaultVS_NMap1Frame.hlsl" />
     <FxCompile Include="Src\Shader\Default\DefaultVS_NMap4Frame.hlsl" />
     <FxCompile Include="Src\Shader\Default\DefaultVS_NMap8Frame.hlsl" />
+    <FxCompile Include="Src\Shader\WarpHole\WarpHolePS.hlsl" />
+    <FxCompile Include="Src\Shader\WarpHole\WarpHoleVS.hlsl" />
+    <FxCompile Include="Src\Shader\WarpHole\WarpDissolvePS.hlsl" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="Log.txt" />

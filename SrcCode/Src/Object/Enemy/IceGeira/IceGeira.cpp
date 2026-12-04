@@ -30,6 +30,9 @@
 #include "Weapon/IceGeiraIcicle.h"
 #include "Weapon/IceGeiraTornado.h"
 
+#include "WarpHole.h"
+#include "../../Common/Shader/WarpDissolveShader.h"
+
 void IceGeira::Load(void)
 {
 
@@ -171,6 +174,12 @@ void IceGeira::Load(void)
 	}
 
 #pragma endregion
+
+	// ワープホール
+	enterHole = new WarpHole(HOLE_RADIUS);
+	AddChildActor(enterHole);
+	exitHole = new WarpHole(HOLE_RADIUS);
+	AddChildActor(exitHole);
 
 #pragma region 状態設定
 
@@ -346,6 +355,16 @@ void IceGeira::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const
 
 void IceGeira::SubUpdate(void)
 {
+	// シェーダーはメインスレッド（Update）で作る（Loadで作ると固まるため）
+	if (warpShader == nullptr)
+	{
+		warpShader = new WarpDissolveShader(ShaderVertexType());
+		CreateShader(warpShader);
+	}
+
+	// ホールから出きった／入りきったの判定
+	UpdateWarpCut();
+
 	// 生きている間は毎フレーム向きを更新
 	if (!isDie) { UpdateRotation(); }
 
@@ -364,6 +383,11 @@ void IceGeira::SubUpdate(void)
 		OnDeath();
 		isDie = true;
 	}
+
+	if (isOmen && !prevOmen) { OpenExitHole(); }
+
+	prevOmen = isOmen;
+
 
 	// デバッグ用
 	if (CheckHitKey(KEY_INPUT_0)) {
@@ -389,6 +413,10 @@ void IceGeira::SubUpdate(void)
 
 void IceGeira::SubDraw(void)
 {
+	float minD, maxD;
+	GetBoneDistRange(minD, maxD);
+	DrawFormatString(1000, 40, 0xffffff, "cut:%d maxD:%.0f timer:%.0f", (int)warpCut, maxD, enterTimer);
+
 	DrawFormatString(500, 0, 0xffffff, "IceGeiraHP %d", hp);
 
 	// 周回ルートの可視化
@@ -542,6 +570,50 @@ int IceGeira::FindNearestRouteIndex(void)
 	return nearestIndex;
 }
 
+void IceGeira::OpenExitHole(void)
+{
+	if (warpPurpose == IceGeiraWarpState::WARP_PURPOSE::ToRise)
+	{
+		// 突き上げ：真下から上へ
+		exitDir = Vector3(0.0f, 1.0f, 0.0f);
+		exitHolePos = warpPos;
+	}
+	else
+	{
+		// 横から：出現位置の少し前にホールを置いて、くぐって出てくる
+		exitDir = GetEmergeDir();
+		exitHolePos = warpPos + exitDir * EMERGE_OFFSET;
+	}
+
+	exitHole->Open(exitHolePos, exitDir, HOLE_OPEN_FRAME);
+}
+
+Vector3 IceGeira::GetEmergeDir(void) const
+{
+	// 竜巻の定位置へ：正面に向かって進む
+	if (isTornadoWarp) { return TORNADO_FRONT; }
+
+	// 周回へ：出現位置に一番近い点の「次の点」に向かう（StartPatrol と同じ選び方）
+	int nearest = 0;
+	float nearestDistSq = FLT_MAX;
+	for (int i = 0; i < PATROL_POINT_NUM; i++)
+	{
+		const float dx = routePoint[i].x - warpPos.x;
+		const float dz = routePoint[i].z - warpPos.z;
+		const float distSq = dx * dx + dz * dz;
+		if (distSq < nearestDistSq) { nearestDistSq = distSq; nearest = i; }
+	}
+
+	Vector3 dir = routePoint[(nearest + 1) % PATROL_POINT_NUM] - warpPos;
+	dir.y = 0.0f;
+
+	// 向きが決まらないときは正面
+	if (dir.LengthSq() < 0.0001f) { return TORNADO_FRONT; }
+
+	dir.Normalize();
+	return dir;
+}
+
 void IceGeira::StartPatrol(void)
 {
 	isPatrolling = true;
@@ -582,6 +654,145 @@ int IceGeira::FindFarthestRouteIndex(void)
 	return farthestIndex;
 }
 
+void IceGeira::StartWarpCut(WARP_CUT type, const Vector3& pos, const Vector3& keepDir)
+{
+	warpCut = type;
+	cutPos = pos;
+	cutDir = keepDir;
+	enterTimer = 0.0f;
+
+	if (warpShader == nullptr) { return; }
+	warpShader->StartCut(pos.ToVECTOR(), keepDir.ToVECTOR());
+
+	// 切り口から体の内側（裏面）が見えるように、裏面カリングを切る
+	const int meshNum = MV1GetMeshNum(trans.model);
+	if (defaultCulling.empty())
+	{
+		for (int i = 0; i < meshNum; i++) { defaultCulling.push_back(MV1GetMeshBackCulling(trans.model, i)); }
+	}
+	for (int i = 0; i < meshNum; i++) { MV1SetMeshBackCulling(trans.model, i, DX_CULLING_NONE); }
+}
+
+void IceGeira::StopWarpCut(void)
+{
+	warpCut = WARP_CUT::None;
+	isRiseHole = false;
+
+	if (warpShader == nullptr) { return; }
+	warpShader->StopCut();
+
+	// 裏面カリングを元に戻す
+	for (int i = 0; i < (int)defaultCulling.size(); i++)
+	{
+		MV1SetMeshBackCulling(trans.model, i, defaultCulling[i]);
+	}
+}
+
+void IceGeira::GetBoneDistRange(float& outMin, float& outMax) const
+{
+	outMin = FLT_MAX;
+	outMax = -FLT_MAX;
+
+	const VECTOR planePos = cutPos.ToVECTOR();
+	const VECTOR planeDir = cutDir.ToVECTOR();
+
+	// 全ボーンの位置を、切り面からの距離（＋：残る側　－：ホールの向こう側）にする
+	const int frameNum = MV1GetFrameNum(trans.model);
+	for (int i = 0; i < frameNum; i++)
+	{
+		const VECTOR framePos = MV1GetFramePosition(trans.model, i);
+		const float d = VDot(VSub(framePos, planePos), planeDir);
+
+		if (d < outMin) { outMin = d; }
+		if (d > outMax) { outMax = d; }
+	}
+}
+
+void IceGeira::UpdateWarpCut(void)
+{
+	if (warpCut == WARP_CUT::None || warpCut == WARP_CUT::Entered) { return; }
+
+	// ボーン位置を今の座標・向きに更新してから判定する
+	// （消えている間は描画されず、ボーンが消える前の場所のままになっているため）
+	trans.Attach();
+
+	float minD = 0.0f;
+	float maxD = 0.0f;
+	GetBoneDistRange(minD, maxD);
+
+	// ----- 下のホールから出てくる途中 -----
+	if (warpCut == WARP_CUT::Exit)
+	{
+		// 一番下のボーンまで面の上に出きった
+		if (minD > HOLE_ENTER_MARGIN)
+		{
+			exitHole->Close(HOLE_CLOSE_FRAME);
+
+			// 上昇中：今度は上の入口ホールで切る（ホールより下を残す）
+			if (isRiseHole) { StartWarpCut(WARP_CUT::Enter, riseHolePos, Vector3(0.0f, -1.0f, 0.0f)); }
+			else { StopWarpCut(); }
+		}
+		return;
+	}
+
+	// 頭がホールに近づいたら弱点を止める（半分入った状態で撃たれてReactに飛ばないように）
+	// ※ SetVisible(true) で出てきたときに戻る
+	if (minD < HOLE_ENTER_MARGIN)
+	{
+		for (WeakPoint* weakPoint : weakPoints)
+		{
+			if (weakPoint != nullptr) { weakPoint->SetActive(false); }
+		}
+	}
+
+	enterTimer += GetTimeScale();
+
+	// 一番手前のボーンまでホールの向こうに入りきった（または保険のタイムアウト）
+	if (maxD < -HOLE_VANISH_MARGIN || enterTimer >= ENTER_TIMEOUT_FRAME) 
+	{
+		OnFullyEntered();
+	}
+}
+
+void IceGeira::OnFullyEntered(void)
+{
+	// 切ったまま消えるのを待つ（ここでStopすると体が一瞬戻って見えるため）
+	warpCut = WARP_CUT::Entered;
+
+	// 上昇の先の入口に入った
+	if (isRising)
+	{
+		isRising = false;
+		DecideWarpAfterRise();
+		return;
+	}
+
+	// 被弾して横のホールに入った（ワープ先は OnReactEnd で決め済み）
+	ChangeState(STATE::Warp);
+}
+
+void IceGeira::DecideWarpAfterRise(void)
+{
+	// 第2フェーズ：定位置の後ろへワープ → また竜巻
+	if (phase >= 2)
+	{
+		warpPos = GetTornadoWarpPos();
+		isTornadoWarp = true;
+		warpPurpose = IceGeiraWarpState::WARP_PURPOSE::ToPatrol;
+
+		ChangeState(STATE::Warp);
+		return;
+	}
+
+	// プレイヤーを中心に周回ルートを作り直して、一番遠い点に出現
+	CreatePatrolRoute(playerPos != nullptr ? *playerPos : ENTRY_POS);
+	warpPos = routePoint[FindFarthestRouteIndex()];
+	warpPurpose = IceGeiraWarpState::WARP_PURPOSE::ToPatrol;
+
+	ChangeState(STATE::Warp);
+}
+
+#pragma endregion
 void IceGeira::OnWeekPointHit(void)
 {
 	hitCount++;
@@ -661,6 +872,9 @@ void IceGeira::LookPitch(float pitch)
 
 void IceGeira::SetVisible(bool visible)
 {
+	// 同じ状態への切り替えは無視
+	if (visible == isVisible) { return; }
+
 	isVisible = visible;
 
 	// 見た目
@@ -673,6 +887,26 @@ void IceGeira::SetVisible(bool visible)
 	for (WeakPoint* weakPoint : weakPoints)
 	{
 		if (weakPoint != nullptr) { weakPoint->SetActive(visible); }
+	}
+
+	// ----- 消えた：入口を閉じて、切るのをやめる -----
+	if (!visible)
+	{
+		enterHole->Close(HOLE_CLOSE_FRAME);
+		StopWarpCut();
+		return;
+	}
+
+	// ----- 出てきた：出口ホールの向こう側だけ見せる -----
+	// （出きったら UpdateWarpCut で出口を閉じる）
+	StartWarpCut(WARP_CUT::Exit, exitHolePos, exitDir);
+
+	// 突き上げなら、上昇の行き先に入口を開いておく
+	if (warpPurpose == IceGeiraWarpState::WARP_PURPOSE::ToRise)
+	{
+		riseHolePos = Vector3(warpPos.x, riseTargetY - RISE_HOLE_DOWN, warpPos.z);
+		enterHole->Open(riseHolePos, Vector3(0.0f, -1.0f, 0.0f), HOLE_OPEN_FRAME);
+		isRiseHole = true;
 	}
 }
 
@@ -833,6 +1067,13 @@ void IceGeira::DebugSkipToPhase2(int hit)
 
 void IceGeira::OnMoveArrive(void)
 {
+	// 出きる前に着いてしまったら、残りは出したことにする（上昇中は除く）
+	if (warpCut == WARP_CUT::Exit && !isRising)
+	{
+		exitHole->Close(HOLE_CLOSE_FRAME);
+		StopWarpCut();
+	}
+
 	// 周回中：Stateは変えずに次の角へ
 	if (isPatrolling)
 	{
@@ -843,36 +1084,19 @@ void IceGeira::OnMoveArrive(void)
 		return;
 	}
 
+	// 普通は到着より先に上の入口に入りきって OnFullyEntered が呼ばれる。ここは保険
 	if (isRising)
 	{
-		isRising = false;
-
-		// 第2フェーズ：突き上げのあとは定位置の後ろへワープ → また竜巻
-		if (phase >= 2)
-		{
-			warpPos = GetTornadoWarpPos();
-			isTornadoWarp = true;
-
-			// 出現位置を warpPos で指定するワープ（周回用と同じ動き）
-			warpPurpose = IceGeiraWarpState::WARP_PURPOSE::ToPatrol;
-
-			ChangeState(STATE::Warp);
-			return;
-		}
-
-		// プレイヤーを中心に周回ルートを作り直す
-		CreatePatrolRoute(playerPos != nullptr ? *playerPos : ENTRY_POS);
-
-		// プレイヤーから一番遠い点に出現させる
-		warpPos = routePoint[FindFarthestRouteIndex()];
-
-		// 次のワープは周回用
-		warpPurpose = IceGeiraWarpState::WARP_PURPOSE::ToPatrol;
-
-		ChangeState(STATE::Warp);
+		OnFullyEntered();
 		return;
 	}
 
+	// 横のホールも同じく保険（奥に着いてしまったら入ったことにする）
+	if (warpCut == WARP_CUT::Enter)
+	{
+		OnFullyEntered();
+		return;
+	}
 	// それ以外（登場・ホール）：予約しておいたStateへ
 	ChangeState(nextStateAfterMove);
 }
@@ -957,14 +1181,26 @@ void IceGeira::OnReactEnd(void)
 	currentPitch = 0.0f;
 	targetPitch = 0.0f;
 
+	// 向き（Y軸回転だけ）から前方向を作る
+	// ※ 上昇中に撃たれると体が縦のままなので、GetForward() だと上を向いてしまう
+	const Vector3 forward(std::sin(currentYaw), 0.0f, std::cos(currentYaw));
+	const Vector3 holeFace = forward * -1.0f;
+
 	// ワープホールの位置を決める
-	holePos = trans.pos + trans.GetForward() * HOLE_DISTANCE;
+	holePos = trans.pos + forward * HOLE_DISTANCE;
+
+	// 下から出てくる途中で撃たれた場合、出口は閉じる
+	if (exitHole->IsActive()) { exitHole->Close(HOLE_CLOSE_FRAME); }
+
+	// 入口を開いて、ホールの手前側だけ残して切る
+	enterHole->Open(holePos, holeFace, HOLE_OPEN_FRAME);
+	StartWarpCut(WARP_CUT::Enter, holePos, holeFace);
 
 	// パトロールをやめる
 	isPatrolling = false;
 
-	// 移動目的地を変更。ホールにする
-	moveTarget = holePos;
+	// 到着より先に入りきるように、ホールのずっと奥を目的地にする
+	moveTarget = holePos + forward * HOLE_PASS_DISTANCE;
 	movePattern = IceGeiraMoveState::MOVE_PATTERN::Horizontal;
 
 	if (isPhaseRoar)
@@ -980,9 +1216,8 @@ void IceGeira::OnReactEnd(void)
 		warpPurpose = IceGeiraWarpState::WARP_PURPOSE::ToRise;
 	}
 
-	// 着いたらワープ
+	// 保険用（普通は OnFullyEntered から Warp に入る）
 	nextStateAfterMove = STATE::Warp;
 
-	// 移動
 	ChangeState(STATE::Move);
 }

@@ -151,6 +151,8 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     </FxCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Src\Object\Common\Shader\WarpDissolveShader.cpp" />
+    <ClCompile Include="Src\Object\Common\Shader\WarpHoleShader.cpp" />
     <ClCompile Include="Src\Object\Enemy\IceGeira\IceGeira.cpp" />
     <ClCompile Include="Src\Object\Common\MotionController\ParaseilMotionController.cpp" />
     <ClCompile Include="Src\Object\Enemy\IceGeira\State\IceGeiraAttackState.cpp" />
@@ -161,6 +163,7 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     <ClCompile Include="Src\Object\Enemy\IceGeira\State\IceGeiraRoarState.cpp" />
     <ClCompile Include="Src\Object\Enemy\IceGeira\State\IceGeiraTornadoState.cpp" />
     <ClCompile Include="Src\Object\Enemy\IceGeira\State\IceGeiraWarpState.cpp" />
+    <ClCompile Include="Src\Object\Enemy\IceGeira\WarpHole.cpp" />
     <ClCompile Include="Src\Object\Enemy\IceGeira\Weapon\IceGeiraIcicle.cpp" />
     <ClCompile Include="Src\Object\Enemy\IceGeira\Weapon\IceGeiraTornado.cpp" />
     <ClCompile Include="Src\Object\Player\State\PlayerBowState.cpp" />
@@ -263,6 +266,8 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     <ClCompile Include="Src\Object\Enemy\IceGeira\WeakPoint\WeakPoint.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Src\Object\Common\Shader\WarpDissolveShader.h" />
+    <ClInclude Include="Src\Object\Common\Shader\WarpHoleShader.h" />
     <ClInclude Include="Src\Object\Enemy\IceGeira\IceGeira.h" />
     <ClInclude Include="Src\Object\Common\MotionController\ParaseilMotionController.h" />
     <ClInclude Include="Src\Object\Enemy\IceGeira\State\IceGeiraAttackState.h" />
@@ -273,6 +278,7 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     <ClInclude Include="Src\Object\Enemy\IceGeira\State\IceGeiraRoarState.h" />
     <ClInclude Include="Src\Object\Enemy\IceGeira\State\IceGeiraTornadoState.h" />
     <ClInclude Include="Src\Object\Enemy\IceGeira\State\IceGeiraWarpState.h" />
+    <ClInclude Include="Src\Object\Enemy\IceGeira\WarpHole.h" />
     <ClInclude Include="Src\Object\Enemy\IceGeira\Weapon\IceGeiraIcicle.h" />
     <ClInclude Include="Src\Object\Enemy\IceGeira\Weapon\IceGeiraTornado.h" />
     <ClInclude Include="Src\Object\Player\State\PlayerBowState.h" />
@@ -474,6 +480,15 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     <None Include="Src\Shader\Shadow\ShadowVSOutput.hlsli" />
   </ItemGroup>
   <ItemGroup>
+    <FxCompile Include="Src\Shader\WarpHole\WarpDissolvePS.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Src\Shader\WarpHole\WarpHolePS.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Src\Shader\WarpHole\WarpHoleVS.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
+    </FxCompile>
     <FxCompile Include="Src\Shader\Depth\DepthPS.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>

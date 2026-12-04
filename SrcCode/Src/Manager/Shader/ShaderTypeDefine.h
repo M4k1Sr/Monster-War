@@ -41,6 +41,9 @@ enum class VERTEX_SHADER_TYPE
 
     // スカイボックス
     SkyBox,
+
+    // ワープホール
+    WarpHole,
 };
 
 // ピクセルシェーダーの種類
@@ -60,6 +63,12 @@ enum class PIXEL_SHADER_TYPE
 
     // 水面
     Water,
+
+    // ワープホール
+    WarpHole,
+
+    // ワープ吸い込み
+    WarpDissolve,
 
 #pragma region ポストエフェクト
 

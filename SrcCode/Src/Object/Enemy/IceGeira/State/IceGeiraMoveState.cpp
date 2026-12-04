@@ -81,19 +81,6 @@ void IceGeiraMoveState::UpdateHorizontal(void)
 
 	// 前方方向に移動量分だけ進む
 	pos += getForward() * step;
-
-	//// ターゲット位置まで移動
-	//if (len > step)
-	//{
-	//	// まだ遠い：進行方向に移動量分だけ進む
-	//	pos += getForward() * step;
-	//}
-	////else
-	////{
-	////	// 次のフレームで追い越す距離：ピッタリ合わせる（スナップ）
-	////	pos.x = moveTarget.x;
-	////	pos.z = moveTarget.z;
-	////}
 	
 }
 

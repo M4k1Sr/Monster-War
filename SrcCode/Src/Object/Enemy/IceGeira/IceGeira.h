@@ -5,6 +5,8 @@
 
 #include <array>
 
+#include <vector>
+
 #include "State/IceGeiraMoveState.h"
 #include "State/IceGeiraWarpState.h"
 
@@ -12,6 +14,10 @@
 
 class IceGeiraIcicle;
 class IceGeiraTornado;
+
+class WarpHole;
+
+class WarpDissolveShader;
 
 class IceGeira : public CharacterBase
 {
@@ -86,7 +92,7 @@ private:
 	// 出現位置の最低の高さ
 	const float WARP_MIN_HEIGHT = -500.0f;
 	// ホールに入ってから消えるまで
-	const int WARP_ENTER_FRAME = 30;
+	const int WARP_ENTER_FRAME = 1;
 
 	// 消えている時間
 	// 予兆を出している時間
@@ -132,7 +138,7 @@ private:
 	// 竜巻を出すときに向く正面（初期位置と同じ向き）
 	const Vector3 TORNADO_FRONT = Vector3(0.0f, 0.0f, -1.0f);
 	// 定位置のどれだけ後ろ（+Z）にワープしてくるか
-	const float TORNADO_WARP_BACK = 2500.0f;
+	const float TORNADO_WARP_BACK = 4600.0f;
 	// 竜巻の溜めの長さ
 	const int TORNADO_CHARGE_FRAME = 90;
 	// 竜巻の後隙の長さ
@@ -165,7 +171,7 @@ private:
 	const float PITCH_SPEED = Deg2Rad(6.0f);
 
 	// 上昇でプレイヤーの高さをどれだけ突き抜けるか
-	const float RISE_OVERSHOOT = 5000.0f;
+	const float RISE_OVERSHOOT = 7000.0f;
 
 	// 弱点の数
 	static constexpr int WEAK_POINT_NUM = 3;
@@ -187,6 +193,26 @@ private:
 	const float BODY_COLL_OFFSET_Y = 0.0f;
 	// 胴体の太さ（半径）
 	const float BODY_COLL_RADIUS = 50.0f;
+
+	// ワープホール
+	const float HOLE_RADIUS = 1800.0f;
+	const float HOLE_OPEN_FRAME = 30.0f;
+	const float HOLE_CLOSE_FRAME = 40.0f;
+
+	// 入りきった判定の余裕（小さいほど早く消える。尻尾の先が残って見えたら大きく）
+	const float HOLE_VANISH_MARGIN = 50.0f;
+
+	// ワープの「入った」判定の余裕（体の太さ＋境目のガタガタ分）
+	const float HOLE_ENTER_MARGIN = 250.0f;
+	// 横のホールに入るとき、目的地をホールの奥どれだけにするか（到着より先に入りきるように遠め）
+	const float HOLE_PASS_DISTANCE = 5000.0f;
+	// 上昇の入口ホールを、上昇の目標の高さからどれだけ下に開くか
+	const float RISE_HOLE_DOWN = 3000.0f;
+	// 入りきれないときの保険（このフレーム数経ったら強制でワープ）
+	const float ENTER_TIMEOUT_FRAME = 900.0f;
+
+	// 横から出てくるとき、出現位置のどれだけ前にホールを開くか（頭の長さ＋余裕）
+	const float EMERGE_OFFSET = 200.0f;
 
 #pragma endregion
 
@@ -378,16 +404,68 @@ private:
 
 #pragma region ワープホール用
 
+	// ワープの切り面の状態
+	enum class WARP_CUT
+	{
+		None,		// 切っていない
+		Exit,		// 下のホールから出てくる途中
+		Enter,		// ホールに入っていく途中
+		Entered,	// 入りきって、消えるのを待っている
+	};
+
+	// ワープホール
+	WarpHole* enterHole = nullptr;   // 入る穴
+	WarpHole* exitHole = nullptr;    // 出る穴
+	bool prevOmen = false;           // 予兆が始まった瞬間を見つける用
+
+	WarpDissolveShader* warpShader = nullptr;   // 持ち主はActorBase（deleteしない）
+	std::vector<int> defaultCulling;            // 元の裏面カリング設定
+
 	Vector3 holePos;
 
 	// 上昇の目標の高さ
 	float riseTargetY = 0.0f;
+
+	WARP_CUT warpCut = WARP_CUT::None;
+
+	// 今の切り面（ホールの中心と、残す側の向き）
+	Vector3 cutPos;
+	Vector3 cutDir;
+
+	// 入り始めてからの経過フレーム（保険用）
+	float enterTimer = 0.0f;
+
+	// 上昇の行き先に入口ホールを開いたか、その位置
+	bool isRiseHole = false;
+	Vector3 riseHolePos;
+
+	// 出口ホールの位置と向き（予兆のときに決める）
+	Vector3 exitHolePos;
+	Vector3 exitDir;
+
+	// 出口ホールを開く（予兆の瞬間に呼ぶ）
+	void OpenExitHole(void);
+	// 出てきた後に泳いでいく向き
+	Vector3 GetEmergeDir(void) const;
 
 	// 周回開始（ルートは先に作っておくこと）
 	void StartPatrol(void);
 
 	// 一番遠いポイントを探す
 	int FindFarthestRouteIndex(void);
+
+	// 切り始める
+	void StartWarpCut(WARP_CUT type, const Vector3& pos, const Vector3& keepDir);
+	// 切るのをやめる
+	void StopWarpCut(void);
+	// 全ボーンの「切り面からの距離」の最小と最大
+	void GetBoneDistRange(float& outMin, float& outMax) const;
+	// 出きった／入りきったの判定（毎フレーム）
+	void UpdateWarpCut(void);
+	// 全身がホールに入りきった
+	void OnFullyEntered(void);
+	// 上昇のあと、次のワープ先を決めてワープする
+	void DecideWarpAfterRise(void);
 
 #pragma endregion 
 

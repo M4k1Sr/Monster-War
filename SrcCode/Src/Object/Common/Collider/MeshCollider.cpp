@@ -103,6 +103,9 @@ bool MeshCollider::SetupFromModel(int modelHandle, int frameIndex)
 	const MATRIX modelMat = MV1GetMatrix(modelHandle);
 	const MATRIX inverseModelMat = MInverse(modelMat);
 
+	// 参照メッシュを「今の行列」で構築（Getの前に必須）
+	MV1SetupReferenceMesh(modelHandle, frameIndex, TRUE, TRUE);
+
 	const MV1_REF_POLYGONLIST referenceMesh =
 		MV1GetReferenceMesh(modelHandle, frameIndex, true, true);
 
@@ -110,6 +113,7 @@ bool MeshCollider::SetupFromModel(int modelHandle, int frameIndex)
 		referenceMesh.Polygons == nullptr ||
 		referenceMesh.Vertexs == nullptr)
 	{
+		MV1TerminateReferenceMesh(modelHandle, frameIndex, TRUE, TRUE);
 		return false;
 	}
 
@@ -137,6 +141,9 @@ bool MeshCollider::SetupFromModel(int modelHandle, int frameIndex)
 
 		triangles.emplace_back(p0, p1, p2);
 	}
+
+	// 三角形は自前でコピー済みなので参照メッシュは解放
+	MV1TerminateReferenceMesh(modelHandle, frameIndex, TRUE, TRUE);
 
 	BuildBVH();
 
