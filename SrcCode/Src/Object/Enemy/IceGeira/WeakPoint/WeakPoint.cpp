@@ -174,25 +174,25 @@ void WeakPoint::SubDraw(void)
 
 	DrawSphere3D(trans.pos.ToVECTOR(), RADIUS, 12, color, color, FALSE);
 
-	// ===== デバッグ：ボーンの軸（穴の向きを決める用）=====
-	if (DEBUG_DRAW_AXIS)
-	{
-		const float AXIS_LENGTH = 300.0f;
-		const VECTOR center = trans.pos.ToVECTOR();
+	//// ===== デバッグ：ボーンの軸（穴の向きを決める用）=====
+	//if (DEBUG_DRAW_AXIS)
+	//{
+	//	const float AXIS_LENGTH = 300.0f;
+	//	const VECTOR center = trans.pos.ToVECTOR();
 
-		const Vector3 axisX = GetFrameAxis(Vector3(1.0f, 0.0f, 0.0f)) * AXIS_LENGTH;
-		const Vector3 axisY = GetFrameAxis(Vector3(0.0f, 1.0f, 0.0f)) * AXIS_LENGTH;
-		const Vector3 axisZ = GetFrameAxis(Vector3(0.0f, 0.0f, 1.0f)) * AXIS_LENGTH;
+	//	const Vector3 axisX = GetFrameAxis(Vector3(1.0f, 0.0f, 0.0f)) * AXIS_LENGTH;
+	//	const Vector3 axisY = GetFrameAxis(Vector3(0.0f, 1.0f, 0.0f)) * AXIS_LENGTH;
+	//	const Vector3 axisZ = GetFrameAxis(Vector3(0.0f, 0.0f, 1.0f)) * AXIS_LENGTH;
 
-		DrawLine3D(center, (trans.pos + axisX).ToVECTOR(), GetColor(255, 0, 0));	// X：赤
-		DrawLine3D(center, (trans.pos + axisY).ToVECTOR(), GetColor(0, 255, 0));	// Y：緑
-		DrawLine3D(center, (trans.pos + axisZ).ToVECTOR(), GetColor(0, 0, 255));	// Z：青
-	}
+	//	DrawLine3D(center, (trans.pos + axisX).ToVECTOR(), GetColor(255, 0, 0));	// X：赤
+	//	DrawLine3D(center, (trans.pos + axisY).ToVECTOR(), GetColor(0, 255, 0));	// Y：緑
+	//	DrawLine3D(center, (trans.pos + axisZ).ToVECTOR(), GetColor(0, 0, 255));	// Z：青
+	//}
 
-	// 最後に当たった矢の内積を、弱点の位置に表示
-	const VECTOR screen = ConvWorldPosToScreenPos(trans.pos.ToVECTOR());
-	if (screen.z > 0.0f && screen.z < 1.0f)
-	{
-		DrawFormatString((int)screen.x, (int)screen.y, 0xffffff, "dot:%.2f", debugDot);
-	}
+	//// 最後に当たった矢の内積を、弱点の位置に表示
+	//const VECTOR screen = ConvWorldPosToScreenPos(trans.pos.ToVECTOR());
+	//if (screen.z > 0.0f && screen.z < 1.0f)
+	//{
+	//	DrawFormatString((int)screen.x, (int)screen.y, 0xffffff, "dot:%.2f", debugDot);
+	//}
 }

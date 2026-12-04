@@ -147,7 +147,7 @@ void Arrow::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const Co
 
 		// 当たり判定は切る（同じ敵に何度もダメージが入らないように）
 		SetJudgeFlg(false);
-
+		SetIsDraw(false);
 		// ヒットエフェクト・SEはここで
 	}
 }
@@ -171,6 +171,5 @@ void Arrow::Deactivate(void)
 	deadCounter = 0;
 	moveVec = Vector3();
 
-	SetIsDraw(false);
 	SetJudgeFlg(false);
 }

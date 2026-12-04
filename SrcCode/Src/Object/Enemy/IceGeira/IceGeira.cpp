@@ -413,50 +413,50 @@ void IceGeira::SubUpdate(void)
 
 void IceGeira::SubDraw(void)
 {
-	float minD, maxD;
-	GetBoneDistRange(minD, maxD);
-	DrawFormatString(1000, 40, 0xffffff, "cut:%d maxD:%.0f timer:%.0f", (int)warpCut, maxD, enterTimer);
+	//float minD, maxD;
+	//GetBoneDistRange(minD, maxD);
+	//DrawFormatString(1000, 40, 0xffffff, "cut:%d maxD:%.0f timer:%.0f", (int)warpCut, maxD, enterTimer);
 
-	DrawFormatString(500, 0, 0xffffff, "IceGeiraHP %d", hp);
+	//DrawFormatString(500, 0, 0xffffff, "IceGeiraHP %d", hp);
 
-	// 周回ルートの可視化
-	for (int i = 0; i < PATROL_POINT_NUM; i++)
-	{
-		const Vector3& now = routePoint[i];
-		const Vector3& next = routePoint[(i + 1) % PATROL_POINT_NUM];
+	//// 周回ルートの可視化
+	//for (int i = 0; i < PATROL_POINT_NUM; i++)
+	//{
+	//	const Vector3& now = routePoint[i];
+	//	const Vector3& next = routePoint[(i + 1) % PATROL_POINT_NUM];
 
-		// 長方形の辺（黄色）
-		DrawLine3D(now.ToVECTOR(), next.ToVECTOR(), GetColor(255, 255, 0));
+	//	// 長方形の辺（黄色）
+	//	DrawLine3D(now.ToVECTOR(), next.ToVECTOR(), GetColor(255, 255, 0));
 
-		// 角の球：今向かっている角は赤、それ以外は水色
-		const unsigned int color = (isPatrolling && i == routeIndex)
-			? GetColor(255, 0, 0)
-			: GetColor(0, 200, 255);
+	//	// 角の球：今向かっている角は赤、それ以外は水色
+	//	const unsigned int color = (isPatrolling && i == routeIndex)
+	//		? GetColor(255, 0, 0)
+	//		: GetColor(0, 200, 255);
 
-		DrawSphere3D(now.ToVECTOR(), 80.0f, 8, color, color, TRUE);
+	//	DrawSphere3D(now.ToVECTOR(), 80.0f, 8, color, color, TRUE);
 
-		// 角の番号を画面に表示
-		const VECTOR screen = ConvWorldPosToScreenPos(now.ToVECTOR());
-		if (screen.z > 0.0f && screen.z < 1.0f)
-		{
-			DrawFormatString((int)screen.x, (int)screen.y, 0xffffff, "%d", i);
-		}
-	}
+	//	// 角の番号を画面に表示
+	//	const VECTOR screen = ConvWorldPosToScreenPos(now.ToVECTOR());
+	//	if (screen.z > 0.0f && screen.z < 1.0f)
+	//	{
+	//		DrawFormatString((int)screen.x, (int)screen.y, 0xffffff, "%d", i);
+	//	}
+	//}
 
-	// ボスから今の目的地への線（白）
-	DrawLine3D(trans.pos.ToVECTOR(), moveTarget.ToVECTOR(), GetColor(255, 255, 255));
+	//// ボスから今の目的地への線（白）
+	//DrawLine3D(trans.pos.ToVECTOR(), moveTarget.ToVECTOR(), GetColor(255, 255, 255));
 
 	// ワープの予兆：出現位置に球と、上への線
-	if (isOmen)
-	{
-		DrawSphere3D(warpPos.ToVECTOR(), 150.0f, 12, GetColor(180, 0, 255), GetColor(180, 0, 255), TRUE);
+	//if (isOmen)
+	//{
+	//	DrawSphere3D(warpPos.ToVECTOR(), 150.0f, 12, GetColor(180, 0, 255), GetColor(180, 0, 255), TRUE);
 
-		const Vector3 top(warpPos.x, PATROL_HEIGHT, warpPos.z);
-		DrawLine3D(warpPos.ToVECTOR(), top.ToVECTOR(), GetColor(180, 0, 255));
-	}
+	//	const Vector3 top(warpPos.x, PATROL_HEIGHT, warpPos.z);
+	//	DrawLine3D(warpPos.ToVECTOR(), top.ToVECTOR(), GetColor(180, 0, 255));
+	//}
 
-	// 状態の確認用
-	DrawFormatString(500, 20, 0xffffff, "patrol:%d  index:%d", isPatrolling, routeIndex);
+	//// 状態の確認用
+	//DrawFormatString(500, 20, 0xffffff, "patrol:%d  index:%d", isPatrolling, routeIndex);
 }
 
 #pragma region ダメージ関数

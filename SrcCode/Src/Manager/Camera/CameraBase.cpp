@@ -55,20 +55,20 @@ void CameraBase::Apply(void)
 
 void CameraBase::DrawDebug(void) const
 {
-	if (App::GetIns().IsDrawDebug()) {
-		DrawFormatString(
-			0, 70, 0xffffff,
-			"カメラ座標　 ：(% .1f, % .1f, % .1f)",
-			pos.x, pos.y, pos.z
-		);
-		DrawFormatString(
-			0, 90, 0xffffff,
-			"カメラ角度　 ：(% .1f, % .1f, % .1f)",
-			Rad2Deg(angle.x),
-			Rad2Deg(angle.y),
-			Rad2Deg(angle.z)
-		);
-	}
+	//if (App::GetIns().IsDrawDebug()) {
+	//	DrawFormatString(
+	//		0, 70, 0xffffff,
+	//		"カメラ座標　 ：(% .1f, % .1f, % .1f)",
+	//		pos.x, pos.y, pos.z
+	//	);
+	//	DrawFormatString(
+	//		0, 90, 0xffffff,
+	//		"カメラ角度　 ：(% .1f, % .1f, % .1f)",
+	//		Rad2Deg(angle.x),
+	//		Rad2Deg(angle.y),
+	//		Rad2Deg(angle.z)
+	//	);
+	//}
 }
 
 void CameraBase::Release(void)

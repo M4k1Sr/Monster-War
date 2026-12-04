@@ -89,6 +89,6 @@ void Paraseil::SubUpdate(void)
 
 void Paraseil::SubDraw(void)
 {
-	DrawFormatString(10, 100, 0xffffff, "Pos(%.1f, %.1f, %.1f)", paraseilLocalPos.x, paraseilLocalPos.y, paraseilLocalPos.z);
-	DrawFormatString(10, 300, 0xffffff, "Rot(%.1f, %.1f, %.1f)", Rad2Deg(paraseilLocalRot.x), Rad2Deg(paraseilLocalRot.y), Rad2Deg(paraseilLocalRot.z));
+	//DrawFormatString(10, 100, 0xffffff, "Pos(%.1f, %.1f, %.1f)", paraseilLocalPos.x, paraseilLocalPos.y, paraseilLocalPos.z);
+	//DrawFormatString(10, 300, 0xffffff, "Rot(%.1f, %.1f, %.1f)", Rad2Deg(paraseilLocalRot.x), Rad2Deg(paraseilLocalRot.y), Rad2Deg(paraseilLocalRot.z));
 }

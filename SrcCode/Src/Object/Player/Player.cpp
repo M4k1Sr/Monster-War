@@ -66,7 +66,7 @@ Player::Player()
 	paraseil(nullptr),
 	isTired(false)
 {
-	hp = 1000;
+	hp = 200;
 	invincibleFrame = 60.0f;
 	isRush = false;
 	SetTimeGroup(TimeScale::GROUP::Player);
@@ -313,7 +313,7 @@ void Player::Load(void)
 			10.0f,
 			300.0f,
 			*paraseilMotionController,
-			footHeight, isGround, isOpenParaseil,
+			footHeight, isGround, isOpenParaseil,stamina,
 			[&]() { AnimePlay(ANIME_TYPE::Hang); },
 			[&]() { AnimePlay(ANIME_TYPE::JumpEnd); },
 			[&]() { return IsAnimeEnd(); },
@@ -589,11 +589,11 @@ void Player::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const C
 		if (!IsDead()) { hitReact = true; }
 	}
 
-	//// 氷柱の当たり判定
-	//if (other.GetTag() == COLLIDER_TAG::EnemyIcicle) {
-	//	isImpact = true;
-	//	Damage(20);
-	//}
+	// 氷柱の当たり判定
+	if (other.GetTag() == COLLIDER_TAG::EnemyIcicle) {
+		isImpact = true;
+		Damage(20);
+	}
 
 	// トルネードの当たり判定
 	if (other.GetTag() == COLLIDER_TAG::EnemyTornado) {
@@ -602,7 +602,7 @@ void Player::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const C
 	}
 
 	if (other.GetTag() == COLLIDER_TAG::EnemyTornado) {
-		printfDx("frame:%d just:%d state:%d\n", (int)invincibleFrame, (int)justPhase, GetState());
+		//printfDx("frame:%d just:%d state:%d\n", (int)invincibleFrame, (int)justPhase, GetState());
 	}
 
 	// プロペラの当たり判定
@@ -802,52 +802,52 @@ void Player::SubDraw(void)
 {
 	// レティクル
 	DrawReticle(chargeRatio);
-
-	// 仮スキルゲージUI
-	const int x = 50, y = 650, w = 200, h = 12;
-	DrawBox(x, y, x + w, y + h, GetColor(40, 40, 40), TRUE);
-	DrawBox(x, y, x + (int)(w * (skillGage / 100.0f)), y + h, GetColor(120, 230, 60), TRUE);
-
-	if (App::GetIns().IsDrawDebug()) {
-		const unsigned int color = groundInfo.hit ? 0x00ff00 : 0xff0000;
-		const Vector3 to = groundInfo.hit ? groundInfo.point : trans.pos + Vector3::Yonly(-GROUND_RAY_LENGTH);
-		DrawLine3D(trans.pos.ToVECTOR(), to.ToVECTOR(), color);
-		if (groundInfo.hit) { DrawSphere3D(groundInfo.point.ToVECTOR(), 8.0f, 8, color, color, true); }
-		DrawFormatString(300, 20, 0xffffff, "footHeight %.1f", footHeight);
-
-		// 物理挙動のデバッグ表示
-		if (PhysicsBody* body = GetPhysicsBody()) {
-			const Vector3 v = body->GetVelocity();
-			const float speedXZ = std::sqrt(v.x * v.x + v.z * v.z);
-
-			//DrawFormatString(300, 40, 0xffffff, "速度XZ %.2f  縦速度 %.2f", speedXZ, v.y);
-			//DrawFormatString(300, 60, 0xffffff, "接地 %s  タイムスケール %.2f", isGround ? "ON" : "OFF", GetTimeScale());
-
-			// 速度ベクトルを線で表示（見やすいように10倍）
-			const Vector3 velEnd = trans.pos + v * 10.0f;
-			DrawLine3D(trans.pos.ToVECTOR(), velEnd.ToVECTOR(), 0x00ffff);
-		}
-	}
-
-	DrawFormatString(300, 0, 0xffffff, "PlayerHP %d", hp);
-
-	DrawFormatString(800, 150, 0xffffff, "posX:%.3f posY:%.3f posZ:%.3f", trans.pos.x, trans.pos.y, trans.pos.z);
-	//	const float global = TimeScale::Get();
-	//	const float gPlayer = TimeScale::GetTimeScale(TimeScale::GROUP::Player);
-	//	const float gEnemy = TimeScale::GetTimeScale(TimeScale::GROUP::Enemy);
-	//
-	//	DrawFormatString(0, 150, 0xffffff, "global:%.3f player:%.3f enemy:%.3f", global, gPlayer, gEnemy);
-	//	DrawFormatString(0, 170, 0xffffff, "state:%d phase:%d ratio:%.3f", GetState(), (int)justPhase, GetAnimeRatio());
-	//  DrawFormatString(0, 190, 0xffffff, "invincible:%.1f isGround:%d", (float)invincibleFrame, (int)isGround);
-	//
-	//	// 時間が完全に止まっている警告
-	//	if (gPlayer <= 0.0001f) {
-	//		DrawFormatString(0, 210, 0xff0000, "!!! PLAYER TIME STOPPED !!!");
-	//	}
-	//	if (global <= 0.0001f) {
-	//		DrawFormatString(0, 230, 0xff0000, "!!! GLOBAL TIME STOPPED !!!");
-	//	}
-
+//
+//	// 仮スキルゲージUI
+//	const int x = 50, y = 650, w = 200, h = 12;
+//	DrawBox(x, y, x + w, y + h, GetColor(40, 40, 40), TRUE);
+//	DrawBox(x, y, x + (int)(w * (skillGage / 100.0f)), y + h, GetColor(120, 230, 60), TRUE);
+//
+//	if (App::GetIns().IsDrawDebug()) {
+//		const unsigned int color = groundInfo.hit ? 0x00ff00 : 0xff0000;
+//		const Vector3 to = groundInfo.hit ? groundInfo.point : trans.pos + Vector3::Yonly(-GROUND_RAY_LENGTH);
+//		DrawLine3D(trans.pos.ToVECTOR(), to.ToVECTOR(), color);
+//		if (groundInfo.hit) { DrawSphere3D(groundInfo.point.ToVECTOR(), 8.0f, 8, color, color, true); }
+//		DrawFormatString(300, 20, 0xffffff, "footHeight %.1f", footHeight);
+//
+//		// 物理挙動のデバッグ表示
+//		if (PhysicsBody* body = GetPhysicsBody()) {
+//			const Vector3 v = body->GetVelocity();
+//			const float speedXZ = std::sqrt(v.x * v.x + v.z * v.z);
+//
+//			//DrawFormatString(300, 40, 0xffffff, "速度XZ %.2f  縦速度 %.2f", speedXZ, v.y);
+//			//DrawFormatString(300, 60, 0xffffff, "接地 %s  タイムスケール %.2f", isGround ? "ON" : "OFF", GetTimeScale());
+//
+//			// 速度ベクトルを線で表示（見やすいように10倍）
+//			const Vector3 velEnd = trans.pos + v * 10.0f;
+//			DrawLine3D(trans.pos.ToVECTOR(), velEnd.ToVECTOR(), 0x00ffff);
+//		}
+//	}
+//
+//	DrawFormatString(300, 0, 0xffffff, "stamina %d", stamina);
+//
+//	DrawFormatString(800, 150, 0xffffff, "posX:%.3f posY:%.3f posZ:%.3f", trans.pos.x, trans.pos.y, trans.pos.z);
+//	//	const float global = TimeScale::Get();
+//	//	const float gPlayer = TimeScale::GetTimeScale(TimeScale::GROUP::Player);
+//	//	const float gEnemy = TimeScale::GetTimeScale(TimeScale::GROUP::Enemy);
+//	//
+//	//	DrawFormatString(0, 150, 0xffffff, "global:%.3f player:%.3f enemy:%.3f", global, gPlayer, gEnemy);
+//	//	DrawFormatString(0, 170, 0xffffff, "state:%d phase:%d ratio:%.3f", GetState(), (int)justPhase, GetAnimeRatio());
+//	//  DrawFormatString(0, 190, 0xffffff, "invincible:%.1f isGround:%d", (float)invincibleFrame, (int)isGround);
+//	//
+//	//	// 時間が完全に止まっている警告
+//	//	if (gPlayer <= 0.0001f) {
+//	//		DrawFormatString(0, 210, 0xff0000, "!!! PLAYER TIME STOPPED !!!");
+//	//	}
+//	//	if (global <= 0.0001f) {
+//	//		DrawFormatString(0, 230, 0xff0000, "!!! GLOBAL TIME STOPPED !!!");
+//	//	}
+//
 }
 
 void Player::Damage(int damage) {

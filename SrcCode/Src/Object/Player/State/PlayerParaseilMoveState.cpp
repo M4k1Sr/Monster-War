@@ -22,6 +22,8 @@ PlayerParaseilMoveState::PlayerParaseilMoveState(
 
 	bool& isOpenParaseil,
 
+	float& stamina,
+
 	std::function<void(void)> playAnimeHang,
 	std::function<void(void)> playAnimeJumpEnd,
 
@@ -51,6 +53,8 @@ PlayerParaseilMoveState::PlayerParaseilMoveState(
 	isGround(isGround),
 
 	isOpenParaseil(isOpenParaseil),
+
+	stamina(stamina),
 
 	playAnimeHang(playAnimeHang),
 	playAnimeJumpEnd(playAnimeJumpEnd),
@@ -101,6 +105,9 @@ void PlayerParaseilMoveState::Enter(void)
 
 	// —‰º‚ğ~‚ß‚ÄAŒü‚«‚ğ‰Šú‰»
 	motion.OnOpen();
+
+	// Å‘å’l‚É‚·‚é
+	stamina = 300.0f;
 
 	setParaseilDraw(true);
 	playAnimeHang();

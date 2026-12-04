@@ -171,9 +171,9 @@ void PlayerBowState::Shoot(void)
 	const Vector3 dir = CalcAimDir(aimDist);
 	spawnArrow(getBowPos(), dir, power, aimDist);
 
-	printfDx("aimDist:%.0f  bowPos(%.0f,%.0f,%.0f)  camPos(%.0f,%.0f,%.0f)\n",
-		aimDist, getBowPos().x, getBowPos().y, getBowPos().z,
-		CurrentCamera::Get().GetPos().x, CurrentCamera::Get().GetPos().y, CurrentCamera::Get().GetPos().z);
+	//printfDx("aimDist:%.0f  bowPos(%.0f,%.0f,%.0f)  camPos(%.0f,%.0f,%.0f)\n",
+	//	aimDist, getBowPos().x, getBowPos().y, getBowPos().z,
+		//CurrentCamera::Get().GetPos().x, CurrentCamera::Get().GetPos().y, CurrentCamera::Get().GetPos().z);
 
 	//// 反動：照準と逆方向（XZ）へ少し下がる。強い矢ほど大きく
 	//// 減速は GroundMotionController の Drag に任せる

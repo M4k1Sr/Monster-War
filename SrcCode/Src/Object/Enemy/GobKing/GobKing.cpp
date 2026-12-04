@@ -352,7 +352,7 @@ void GobKing::SubUpdate(void)
 
 void GobKing::SubDraw(void)
 {
-	DrawFormatString(500, 0, 0xffffff, "GobHP %d", hp);
+	//DrawFormatString(500, 0, 0xffffff, "GobHP %d", hp);
 }
 
 #pragma region É_ÉÅÅ[ÉWä÷êî
