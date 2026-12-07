@@ -151,6 +151,7 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     </FxCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Src\Manager\Camera\TitleCamera\TitleCamera.cpp" />
     <ClCompile Include="Src\Object\Common\Shader\WarpDissolveShader.cpp" />
     <ClCompile Include="Src\Object\Common\Shader\WarpHoleShader.cpp" />
     <ClCompile Include="Src\Object\Enemy\IceGeira\IceGeira.cpp" />
@@ -260,12 +261,14 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     <ClCompile Include="Src\Scene\Game\GameScene.cpp" />
     <ClCompile Include="Src\Scene\SceneBase.cpp" />
     <ClCompile Include="Src\Scene\SceneManager.cpp" />
+    <ClCompile Include="Src\Scene\Title\TitlePlayer.cpp" />
     <ClCompile Include="Src\Scene\Title\TitleScene.cpp" />
     <ClCompile Include="Src\Object\Stage\Stage.cpp" />
     <ClCompile Include="Src\Scene\StageSelect\StageSelectScene.cpp" />
     <ClCompile Include="Src\Object\Enemy\IceGeira\WeakPoint\WeakPoint.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Src\Manager\Camera\TitleCamera\TitleCamera.h" />
     <ClInclude Include="Src\Object\Common\Shader\WarpDissolveShader.h" />
     <ClInclude Include="Src\Object\Common\Shader\WarpHoleShader.h" />
     <ClInclude Include="Src\Object\Enemy\IceGeira\IceGeira.h" />
@@ -402,6 +405,7 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     <ClInclude Include="Src\Scene\ActorUseDefine.h" />
     <ClInclude Include="Src\Scene\SceneBase.h" />
     <ClInclude Include="Src\Scene\SceneManager.h" />
+    <ClInclude Include="Src\Scene\Title\TitlePlayer.h" />
     <ClInclude Include="Src\Scene\Title\TitleScene.h" />
     <ClInclude Include="Src\Utility\Utility.h" />
     <ClInclude Include="Src\Object\Stage\Stage.h" />

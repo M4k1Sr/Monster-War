@@ -223,7 +223,7 @@ void Player::Load(void)
 	// 武器クラス
 	king_Sword = new King_Sword(trans);
 
-	AddChildActor(king_Sword);
+	//AddChildActor(king_Sword);
 
 	// パラセールクラス
 	paraseil = new Paraseil(trans);
@@ -547,26 +547,6 @@ void Player::Load(void)
 	// 「スカイライズ状態」->「吹っ飛び状態」の自動遷移登録
 	RegisterStateTransition(STATE::SkyRise, STATE::Flying);
 
-	//// 「待機状態」->「ヒットリアクション状態」の自動遷移登録
-	//RegisterStateTransition(STATE::Idle, STATE::React);
-	//// 「移動状態」->「ヒットリアクション状態」の自動遷移登録
-	//RegisterStateTransition(STATE::Move, STATE::React);
-	//// 「攻撃（斬撃）状態」->「ヒットリアクション状態」の自動遷移登録
-	//RegisterStateTransition(STATE::AttackSlash, STATE::React);
-	//// 「回転攻撃状態」->「ヒットリアクション状態」の自動遷移登録
-	//RegisterStateTransition(STATE::AttackRollingSlash, STATE::React);
-	//// 「パラセール移動状態」->「弓矢攻撃状態」の自動遷移登録
-	//RegisterStateTransition(STATE::ParaseilMove, STATE::React);
-
-
-	//// 「待機状態」->「死亡状態」の自動遷移登録
-	//RegisterStateTransition(STATE::Idle, STATE::Flying);
-	//// 「移動状態」->「死亡状態」の自動遷移登録
-	//RegisterStateTransition(STATE::Move, STATE::Flying);
-	//// 「攻撃（斬撃）状態」->「死亡状態」の自動遷移登録
-	//RegisterStateTransition(STATE::AttackSlash, STATE::Flying);
-	//// 「回転攻撃状態」->「死亡状態」の自動遷移登録
-	//RegisterStateTransition(STATE::AttackRollingSlash, STATE::Flying);
 
 #pragma endregion
 

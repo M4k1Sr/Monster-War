@@ -117,6 +117,8 @@
     <ClCompile Include="Src\Object\Common\Shader\WarpHoleShader.cpp" />
     <ClCompile Include="Src\Object\Enemy\IceGeira\WarpHole.cpp" />
     <ClCompile Include="Src\Object\Common\Shader\WarpDissolveShader.cpp" />
+    <ClCompile Include="Src\Scene\Title\TitlePlayer.cpp" />
+    <ClCompile Include="Src\Manager\Camera\TitleCamera\TitleCamera.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Src\Application\resource.h" />
@@ -263,6 +265,8 @@
     <ClInclude Include="Src\Object\Common\Shader\WarpHoleShader.h" />
     <ClInclude Include="Src\Object\Enemy\IceGeira\WarpHole.h" />
     <ClInclude Include="Src\Object\Common\Shader\WarpDissolveShader.h" />
+    <ClInclude Include="Src\Scene\Title\TitlePlayer.h" />
+    <ClInclude Include="Src\Manager\Camera\TitleCamera\TitleCamera.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Src\Shader\Common\Pixel\ModelFog.hlsli" />
