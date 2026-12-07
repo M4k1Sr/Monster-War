@@ -33,6 +33,7 @@ enum class COLLIDER_TAG
 
 	Enemy,
 	EnemyWeak,
+	IceGeira,
 	EnemyIcicle,
 	EnemyTornado,
 	GobKingSwing,

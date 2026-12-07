@@ -19,6 +19,8 @@ class WarpHole;
 
 class WarpDissolveShader;
 
+class CapsuleCollider;
+
 class IceGeira : public CharacterBase
 {
 public:
@@ -184,15 +186,23 @@ private:
 	// 弱点の当たり判定の半径（穴の大きさに合わせて調整）
 	const float WEAK_POINT_RADIUS = 120.0f;
 
-	// 体の当たり判定（モデルのスケールを掛ける前の値）
-	// 頭側の端（Z）
-	const float BODY_COLL_FRONT_Z = 150.0f;
-	// 尻尾側の端（Z）
-	const float BODY_COLL_BACK_Z = -600.0f;
-	// 体の中心の高さのずれ（Y）
-	const float BODY_COLL_OFFSET_Y = 0.0f;
-	// 胴体の太さ（半径）
-	const float BODY_COLL_RADIUS = 50.0f;
+	// 体の当たり判定に使う背骨（頭 → 尻尾の順）※名前は要確認
+	static constexpr int BODY_BONE_NUM = 12;
+	const char* BODY_BONE_NAMES[BODY_BONE_NUM] =
+	{
+		"Body_00", "Body_01", "Body_02", "Body_03", "Body_04", "Body_05",
+		"Body_06", "Body_07", "Body_08", "Body_09", "Body_10", "Body_11",
+	};
+
+	// カプセルの数（ボーンの間の数）
+	static constexpr int BODY_SEG_NUM = BODY_BONE_NUM - 1;
+
+	// カプセルごとの太さ（スケール前）頭は太く、尻尾は細く
+	const float BODY_SEG_RADIUS[BODY_SEG_NUM] =
+	{
+		150.0f, 150.0f, 150.0f, 150.0f, 150.0f, 150.0f,
+		150.0f, 150.0f, 150.0f, 150.0f, 150.0f,
+	};
 
 	// ワープホール
 	const float HOLE_RADIUS = 1800.0f;
@@ -318,6 +328,17 @@ private:
 	SHADER_VERTEX_TYPE ShaderVertexType(void)const override { return SHADER_VERTEX_TYPE::Frame8; }
 
 	void SubDraw(void)override;
+
+	// 体の当たり判定（ボーンの間ごとのカプセル）
+	std::vector<CapsuleCollider*> bodyColliders;
+	// 背骨のフレーム番号
+	std::array<int, BODY_BONE_NUM> bodyFrames = {};
+
+	// 体のカプセルを骨に合わせる・ホールの向こう側は切る
+	void UpdateBodyColliders(void);
+
+	// デバッグ：全ボーン名を出力ウィンドウに出す
+	void DebugPrintFrameNames(void) const;
 
 #pragma region 受けとる参照
 

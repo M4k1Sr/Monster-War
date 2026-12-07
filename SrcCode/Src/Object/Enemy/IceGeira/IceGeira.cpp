@@ -103,19 +103,33 @@ void IceGeira::Load(void)
 
 #pragma region コライダーの生成
 
-	// 体の当たり判定：頭から尻尾まで沿う細長いカプセル
+	// ボーン名の確認用（確認が終わったら消してOK）
+	DebugPrintFrameNames();
+
+	// 背骨のフレーム番号を取っておく
+	for (int i = 0; i < BODY_BONE_NUM; i++)
+	{
+		bodyFrames[i] = MV1SearchFrame(trans.model, BODY_BONE_NAMES[i]);
+	}
+
+	// ボーンの間ごとにカプセルを作る（位置は UpdateBodyColliders で毎フレーム合わせる）
 	// （着地と接触ダメージ用。矢は素通りさせるので弱点を覆っていてもよい）
-	AddCollider(
-		new CapsuleCollider(
-			COLLIDER_TAG::Enemy,
-			Vector3(0.0f, BODY_COLL_OFFSET_Y, BODY_COLL_FRONT_Z) * trans.scale,
-			Vector3(0.0f, BODY_COLL_OFFSET_Y, BODY_COLL_BACK_Z) * trans.scale,
-			BODY_COLL_RADIUS * trans.scale.MaxElementF()
-		)
-	);
+	const float scale = trans.scale.MaxElementF();
+
+	for (int i = 0; i < BODY_SEG_NUM; i++)
+	{
+		CapsuleCollider* collider = new CapsuleCollider(
+			COLLIDER_TAG::IceGeira,
+			Vector3(),
+			Vector3(),
+			BODY_SEG_RADIUS[i] * scale
+		);
+
+		AddCollider(collider);
+		bodyColliders.push_back(collider);
+	}
 
 #pragma endregion
-
 #pragma region 弱点の生成
 
 	// 穴の場所：ボーン2本の間
@@ -408,6 +422,9 @@ void IceGeira::SubUpdate(void)
 
 	prevDebugKey2 = key2;
 	prevDebugKey3 = key3;
+
+	// 体のカプセルを骨に合わせる
+	UpdateBodyColliders();
 }
 
 
@@ -457,6 +474,62 @@ void IceGeira::SubDraw(void)
 
 	//// 状態の確認用
 	//DrawFormatString(500, 20, 0xffffff, "patrol:%d  index:%d", isPatrolling, routeIndex);
+}
+
+void IceGeira::UpdateBodyColliders(void)
+{
+	if (bodyColliders.empty()) { return; }
+
+	// ボーン位置を今の座標・向きに更新してから取る
+	// （消えている間は描画されず、ボーンが古い場所のままになるため）
+	trans.Attach();
+
+	// ホールを出入りしている途中か
+	const bool isCutting = (warpCut == WARP_CUT::Enter || warpCut == WARP_CUT::Exit);
+
+	for (int i = 0; i < BODY_SEG_NUM; i++)
+	{
+		CapsuleCollider* collider = bodyColliders[i];
+
+		// ボーンが見つかっていないカプセルは使わない
+		if (bodyFrames[i] < 0 || bodyFrames[i + 1] < 0)
+		{
+			collider->SetJudgeFlg(false);
+			continue;
+		}
+
+		const Vector3 posA = MV1GetFramePosition(trans.model, bodyFrames[i]);
+		const Vector3 posB = MV1GetFramePosition(trans.model, bodyFrames[i + 1]);
+
+		collider->SetWorldPoints(posA, posB);
+
+		bool active = true;
+
+		// 入りきった後は全部切る
+		if (warpCut == WARP_CUT::Entered) { active = false; }
+
+		// 切り口より向こう側（ホールの中）にあるカプセルは切る
+		// （GetBoneDistRange と同じで、＋が残る側）
+		if (isCutting)
+		{
+			const Vector3 mid = (posA + posB) * 0.5f;
+			active = ((mid - cutPos).Dot(cutDir) >= 0.0f);
+		}
+
+		collider->SetJudgeFlg(active);
+	}
+}
+
+void IceGeira::DebugPrintFrameNames(void) const
+{
+	const int frameNum = MV1GetFrameNum(trans.model);
+
+	for (int i = 0; i < frameNum; i++)
+	{
+		char buf[256];
+		sprintf_s(buf, "IceGeira frame[%d] : %s\n", i, MV1GetFrameName(trans.model, i));
+		OutputDebugStringA(buf);
+	}
 }
 
 #pragma region ダメージ関数

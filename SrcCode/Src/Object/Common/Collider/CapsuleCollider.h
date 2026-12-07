@@ -77,6 +77,19 @@ public:
 			)
 		);
 	}
+
+	void SetWorldPoints(const Vector3& worldStart, const Vector3& worldEnd)
+	{
+		// VTrans で使っている回転の逆
+		const MATRIX inv = MInverse(GetRotationMat());
+
+		// カプセルの基準点（持ち主の位置＋相対座標）
+		const Vector3 base = GetPos();
+
+		startPos = Vector3(VTransform((worldStart - base).ToVECTOR(), inv));
+		endPos = Vector3(VTransform((worldEnd - base).ToVECTOR(), inv));
+	}
+
 #pragma endregion
 
 #pragma region 各セット関数

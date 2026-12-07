@@ -569,6 +569,13 @@ void Player::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const C
 		if (!IsDead()) { hitReact = true; }
 	}
 
+	// アイスゲイラの当たり判定
+	if (other.GetTag() == COLLIDER_TAG::IceGeira) {
+		isImpact = true;
+		Damage(20);
+	}
+
+
 	// 氷柱の当たり判定
 	if (other.GetTag() == COLLIDER_TAG::EnemyIcicle) {
 		isImpact = true;
