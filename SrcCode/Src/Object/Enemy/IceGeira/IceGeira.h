@@ -293,8 +293,6 @@ private:
 	// 初期化処理
 	void SubInit(void)override {
 
-		//CreatePatrolRoute(ENTRY_POS);
-
 		// 奥から登場 → 着いたら待機
 		trans.pos = SPAWN_POS;
 		moveTarget = ENTRY_POS;

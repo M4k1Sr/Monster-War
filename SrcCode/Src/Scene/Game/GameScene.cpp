@@ -173,6 +173,7 @@ void GameScene::SubPostUpdate(void)
 void GameScene::SubUiDraw(void)
 {
 	DrawStringToHandle(0, 0, "ÉQÅ[ÉÄ", 0xffffff, Font::GetIns().GetFont(FontKinds::Marumiya40));
+
 }
 
 void GameScene::CreateCamera(void)

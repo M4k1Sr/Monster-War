@@ -7,8 +7,8 @@ class Application
 {
 public:
 	// スクリーンサイズ
-	static constexpr int SCREEN_SIZE_X = 1920;	// スクリーン横幅;
-	static constexpr int SCREEN_SIZE_Y = 1080	;	// スクリーン縦幅;
+	static constexpr int SCREEN_SIZE_X = 1400;	// スクリーン横幅;
+	static constexpr int SCREEN_SIZE_Y = 860	;	// スクリーン縦幅;
 
 	// スクリーンの真ん中
 	static constexpr int SCREEN_SIZE_X_HALF = SCREEN_SIZE_X / 2;

@@ -700,9 +700,6 @@ void Player::UpdateStamina(void)
 	// 消費直後は回復しない
 	if (staminaRegenDelay > 0) { staminaRegenDelay--; return; }
 
-	// 空中では回復しない
-	if (!isGround) { return; }
-
 	stamina = (std::min)(stamina + 1.0f, STAMINA_MAX);
 
 	// 全回復で息切れ解除
@@ -789,6 +786,8 @@ void Player::SubDraw(void)
 {
 	// レティクル
 	DrawReticle(chargeRatio);
+
+	
 //
 //	// 仮スキルゲージUI
 //	const int x = 50, y = 650, w = 200, h = 12;
@@ -816,7 +815,7 @@ void Player::SubDraw(void)
 //		}
 //	}
 //
-//	DrawFormatString(300, 0, 0xffffff, "stamina %d", stamina);
+	DrawFormatString(300, 0, 0xffffff, "stamina %f", stamina);
 //
 //	DrawFormatString(800, 150, 0xffffff, "posX:%.3f posY:%.3f posZ:%.3f", trans.pos.x, trans.pos.y, trans.pos.z);
 //	//	const float global = TimeScale::Get();

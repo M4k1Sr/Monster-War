@@ -31,6 +31,9 @@ public:
 
 	void SetGroundRay(std::function<GroundInfo(const Vector3&, float)> func) { groundRay = func; }
 
+	// スタミナを渡す
+	float GetStamina(void) const { return stamina; }
+
 	/// <summary>
 	/// 上昇気流の問い合わせ関数をセットする
 	/// </summary>

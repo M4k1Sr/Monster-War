@@ -41,5 +41,4 @@ private:
 
 	// •—‚Ìî•ñ
 	std::vector<WindZone*> windZones;
-
 };
