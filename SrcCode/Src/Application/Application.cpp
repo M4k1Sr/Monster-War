@@ -10,6 +10,8 @@
 #include "../Manager/Shader/ShaderResourceManager.h"
 #include "../Scene/SceneManager.h"
 
+#include "../../resource1.h"
+
 Application* Application::ins = nullptr;
 
 // コンストラクタ
@@ -52,6 +54,9 @@ void Application::Init(void)
 	// DxLibの初期化
 	isInitFail = false;
 	SetUseDirect3DVersion(DX_DIRECT3D_11);
+
+	SetWindowIconID(IDI_ICON1);
+
 	if (DxLib_Init() == -1) { isInitFail = true; return; }
 
 	if (Effekseer_Init(EFFECT_MAX_NUM) == -1) { isInitFail = true; return; }

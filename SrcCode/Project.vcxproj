@@ -268,6 +268,7 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     <ClCompile Include="Src\Object\Enemy\IceGeira\WeakPoint\WeakPoint.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="resource1.h" />
     <ClInclude Include="Src\Manager\Camera\TitleCamera\TitleCamera.h" />
     <ClInclude Include="Src\Object\Common\Shader\WarpDissolveShader.h" />
     <ClInclude Include="Src\Object\Common\Shader\WarpHoleShader.h" />
@@ -691,6 +692,14 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
   </ItemGroup>
   <ItemGroup>
     <Library Include="Project.lib" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="..\..\..\Downloads\f4f2c8be-c1f5-4a21-964d-dcbe17284ee0.png" />
+    <Image Include="..\..\Icon.ico" />
+    <Image Include="icon1.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="Resource.rc" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

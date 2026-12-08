@@ -267,6 +267,7 @@
     <ClInclude Include="Src\Object\Common\Shader\WarpDissolveShader.h" />
     <ClInclude Include="Src\Scene\Title\TitlePlayer.h" />
     <ClInclude Include="Src\Manager\Camera\TitleCamera\TitleCamera.h" />
+    <ClInclude Include="resource1.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Src\Shader\Common\Pixel\ModelFog.hlsli" />
@@ -397,5 +398,13 @@
   </ItemGroup>
   <ItemGroup>
     <Library Include="Project.lib" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="..\..\..\Downloads\f4f2c8be-c1f5-4a21-964d-dcbe17284ee0.png" />
+    <Image Include="icon1.ico" />
+    <Image Include="..\..\Icon.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="Resource.rc" />
   </ItemGroup>
 </Project>
