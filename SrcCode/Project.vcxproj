@@ -250,6 +250,8 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     <ClCompile Include="Src\Object\Player\Weapon\Item\Paraseil.cpp" />
     <ClCompile Include="Src\Object\Stage\Wind\WindMill.cpp" />
     <ClCompile Include="Src\Object\Stage\Wind\WindZone.cpp" />
+    <ClCompile Include="Src\Object\Ui\UiBase.cpp" />
+    <ClCompile Include="Src\Object\Ui\UiManager.cpp" />
     <ClCompile Include="Src\Scene\Common\PostEffect\CRTPostEffect\CRTPostEffect.cpp" />
     <ClCompile Include="Src\Scene\Common\PostEffect\FocusLinesPostEffect\FocusLinesPostEffect.cpp" />
     <ClCompile Include="Src\Scene\Common\PostEffect\GrayScalePostEffect\GrayScalePostEffect.cpp" />
@@ -389,6 +391,8 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     <ClInclude Include="Src\Object\Stage\Wind\WindInfo.h" />
     <ClInclude Include="Src\Object\Stage\Wind\WindMill.h" />
     <ClInclude Include="Src\Object\Stage\Wind\WindZone.h" />
+    <ClInclude Include="Src\Object\Ui\UiBase.h" />
+    <ClInclude Include="Src\Object\Ui\UiManager.h" />
     <ClInclude Include="Src\Object\Water.h" />
     <ClInclude Include="Src\pch.h" />
     <ClInclude Include="Src\Scene\Common\PostEffect\CRTPostEffect\CRTPostEffect.h" />
