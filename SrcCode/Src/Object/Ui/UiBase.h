@@ -1,23 +1,16 @@
-#pragma once
+﻿#pragma once
 
 #include "../Common/ActorBase/ActorBase.h"
 
 struct Vector2;
 
-// UIの中間基底クラス
-// ・描画タイプを Ui にする
-// ・3D用のデフォルトシェーダーを使わない
-// ・透明度（フェードイン／フェードアウト）を共通で管理する
 class UiBase
 	: public ActorBase
 {
 protected:
 
-	// ※ コンストラクタは protected：UiBase 単体では new できず、派生クラスからのみ生成できる
-
 	// デフォルトコンストラクタ
 	UiBase(void);
-	// パラメーターを外部から読み込む場合に使うコンストラクタ
 	UiBase(const std::string& parameterPath);
 
 public:

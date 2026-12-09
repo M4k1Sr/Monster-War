@@ -1,4 +1,4 @@
-#include "UiBase.h"
+﻿#include "UiBase.h"
 
 #include <DxLib.h>
 #include <algorithm>

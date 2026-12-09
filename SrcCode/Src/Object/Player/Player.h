@@ -33,8 +33,11 @@ public:
 
 	// スタミナを渡す
 	float GetStamina(void) const { return stamina; }
+	float GetStaminaMax(void) const {return staminaMax;}
 
-	/// <summary>
+	// 息切れ中か
+	bool IsTired(void) const { return isTired; }
+
 	/// 上昇気流の問い合わせ関数をセットする
 	/// </summary>
 	/// <param name="query">座標を渡すと、その場所で受ける風の情報を返す関数</param>
@@ -294,7 +297,9 @@ private:
 	static constexpr int STAMINA_REGEN_DELAY = 30;
 
 	// スタミナ
-	float stamina = STAMINA_MAX;
+	float staminaMax = STAMINA_MAX;
+
+	float stamina = staminaMax;
 
 	// 回復待ちフレーム
 	int staminaRegenDelay = 0;

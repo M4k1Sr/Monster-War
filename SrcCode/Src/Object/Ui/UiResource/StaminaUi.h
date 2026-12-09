@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "../UiBase.h"
 
@@ -39,8 +39,12 @@ private:
 	// 満タンになってから非表示にするまでのフレーム
 	const int HIDE_WAIT_FRAME = 60;
 
-	// プレイヤーの座標からゲージを出す位置までのずれ
-	const Vector3 OFFSET = Vector3(60.0f, 150.0f, 0.0f);
+	// プレイヤーの座標からゲージを出す高さまでのずれ（ワールド座標）
+	const Vector3 HEAD_OFFSET = Vector3(0.0f, 20.0f, 0.0f);
+
+	// 画面上でプレイヤーの横にずらす量（スクリーン座標・ピクセル）
+	// ※ ワールド座標で横にずらすとカメラの向きで左右がずれるので、横は画面上でずらす
+	const Vector2 SCREEN_OFFSET = Vector2(-50.0f, 0.0f);
 
 	// 色
 	const unsigned int COLOR_NORMAL = 0x33ff66; // 通常

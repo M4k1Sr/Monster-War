@@ -1,31 +1,21 @@
-#include "UiManager.h"
+﻿#include "UiManager.h"
 
 #include "UiBase.h"
 
+#include "../../Scene/ActorUseDefine.h"
+
 #include "../Player/Player.h"
 
-// 各UI（作ったら include を追加）
-//#include "StaminaUi/StaminaUi.h"
+#include "UiResource/StaminaUi.h"
 //#include "HpUi/HpUi.h"
 //#include "BossHpUi/BossHpUi.h"
 
-UiManager::UiManager(const Player& player) :
+UiManager::UiManager(std::vector<ActorBase*>& actors) :
 	ActorBase(),
-	player(&player),
+	actors(actors),
 	isInitialized(false)
 {
-	// マネージャー自身はモデルを持たないので、UI描画グループに入れておく
-	// （最初の Update までの分。以降は DefaultDrawType() で維持される）
 	SetDrawType(ACTOR_DRAW_TYPE::Ui);
-}
-
-void UiManager::Load(void)
-{
-	// 最初から表示しておくUIを生成
-	// ※ 追加した順に更新・描画される（後に追加したものほど手前に描かれる）
-
-	//AddChildActor(new StaminaUi(*player));
-	//AddChildActor(new HpUi(*player));
 }
 
 void UiManager::AddUi(UiBase* ui)
@@ -41,6 +31,23 @@ void UiManager::AddUi(UiBase* ui)
 
 void UiManager::SubInit(void)
 {
-	// ※ ActorBase::Init では SubInit のあとに子アクターの Init が呼ばれる
+	// Ui生成
+	CreateUis();
+
 	isInitialized = true;
+}
+
+void UiManager::CreateUis(void)
+{
+#pragma region プレイヤー関連
+
+	if (const Player* player = ActorSerch<Player>(actors)) {
+		AddChildActor(new StaminaUi(*player));
+		//AddChildActor(new HpUi(*player));
+	}
+
+#pragma endregion
+
+	// 他のアクターを参照するUIもここに足していく
+	// 例）if (const EnemyManager* enemy = ActorSerch<EnemyManager>(actors)) { ... }
 }

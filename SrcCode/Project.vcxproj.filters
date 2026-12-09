@@ -121,6 +121,7 @@
     <ClCompile Include="Src\Manager\Camera\TitleCamera\TitleCamera.cpp" />
     <ClCompile Include="Src\Object\Ui\UiBase.cpp" />
     <ClCompile Include="Src\Object\Ui\UiManager.cpp" />
+    <ClCompile Include="Src\Object\Ui\UiResource\StaminaUi.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Src\Application\resource.h" />
@@ -272,6 +273,7 @@
     <ClInclude Include="resource1.h" />
     <ClInclude Include="Src\Object\Ui\UiBase.h" />
     <ClInclude Include="Src\Object\Ui\UiManager.h" />
+    <ClInclude Include="Src\Object\Ui\UiResource\StaminaUi.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Src\Shader\Common\Pixel\ModelFog.hlsli" />

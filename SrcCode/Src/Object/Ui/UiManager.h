@@ -1,13 +1,15 @@
-#pragma once
+﻿#pragma once
+
+#include <vector>
 
 #include "../Common/ActorBase/ActorBase.h"
 
-class Player;
 class UiBase;
 
 // UIをまとめて管理するクラス
 // ・各UIは子アクター（AddChildActor）として持つ
-// ・シーンには UiManager を1つ AddActor するだけでOK
+// ・シーンのアクター一覧を受け取り、Init のタイミングで必要なアクターを探してUIを生成する
+//   （Init 時点ではシーンの全アクターが追加済みなので、AddActor の順番に依存しない）
 class UiManager
 	: public ActorBase
 {
@@ -16,14 +18,14 @@ public:
 	/// <summary>
 	/// コンストラクタ
 	/// </summary>
-	/// <param name="player">UIが参照するプレイヤー</param>
-	UiManager(const Player& player);
+	/// <param name="actors">シーンのアクター一覧（UIが参照するアクターを探すのに使う）</param>
+	UiManager(std::vector<ActorBase*>& actors);
 
 	// デストラクタ
 	~UiManager(void)override = default;
 
-	// 読み込み処理（ここで最初から出しておくUIを生成する）
-	void Load(void)override;
+	// 読み込み処理（UIの生成は SubInit で行うのでここでは何もしない）
+	void Load(void)override {}
 
 	/// <summary>
 	/// 途中からUIを追加する（ボス戦開始時のボスHPなど）
@@ -46,14 +48,17 @@ public:
 
 private:
 
-	// UIが参照するプレイヤー
-	const Player* player;
+	// シーンのアクター一覧
+	std::vector<ActorBase*>& actors;
 
-	// Init が済んでいるか（済んだあとに追加したUIは個別に Init する）
+	// Init が済んでいるか（済んだあとに AddUi したUIは個別に Init する）
 	bool isInitialized;
 
-	// 追加初期化
+	// 追加初期化（ここでUIを生成する）
 	void SubInit(void)override;
+
+	// 各UIの生成
+	void CreateUis(void);
 
 protected:
 
