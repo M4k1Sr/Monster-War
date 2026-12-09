@@ -35,6 +35,8 @@ public:
 	float GetStamina(void) const { return stamina; }
 	float GetStaminaMax(void) const {return staminaMax;}
 
+	float GetReservedStamina(void) const { return reservedStamina; }
+
 	// 息切れ中か
 	bool IsTired(void) const { return isTired; }
 
@@ -301,14 +303,25 @@ private:
 
 	float stamina = staminaMax;
 
+	// どれだけ使ったか渡すスタミナ量
+	float reservedStamina;
+
 	// 回復待ちフレーム
 	int staminaRegenDelay = 0;
 
-	// スタミナ消費（足りなければ消費せず false）
+	// スタミナ消費
 	bool UseStamina(float cost);
+
+	// スタミナの回復を止める
+	void StopStaminaRegen(void) { staminaRegenDelay = STAMINA_REGEN_DELAY; }
 
 	// スタミナ回復（SubUpdateで呼ぶ）
 	void UpdateStamina(void);
+
+	// 渡すスタミナ
+	bool ReservedStamina(float cost);
+
+	void ClearReservedStamina(void) { reservedStamina = 0.0f; }
 
 #pragma endregion
 

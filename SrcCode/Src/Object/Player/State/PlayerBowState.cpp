@@ -12,7 +12,12 @@
 PlayerBowState::PlayerBowState(
 	GroundMotionController& motion,
 	const bool& isGround,
-	std::function<bool(float)> useStamina,
+
+	std::function<bool(float)> reserveStamina,
+	std::function<void(void)> clearReservedStamina,
+	std::function<void(void)> stopStaminaRegen,
+
+	float AIR_SLOW_STAMINA_COST,
 
 	float& chargeFrame,
 	float& chargeRatio,
@@ -36,7 +41,10 @@ PlayerBowState::PlayerBowState(
 ) :
 	motion(motion),
 	isGround(isGround),
-	useStamina(useStamina),
+	reserveStamina(reserveStamina),
+	clearReservedStamina(clearReservedStamina),
+	stopStaminaRegen(stopStaminaRegen), 
+	AIR_SLOW_STAMINA_COST(AIR_SLOW_STAMINA_COST),
 	chargeFrame(chargeFrame),
 	chargeRatio(chargeRatio),
 	getBowPos(getBowPos),
@@ -80,11 +88,9 @@ void PlayerBowState::Enter(void)
 	setGravityEnabled(true);
 
 	// エイムモード切替
-	 CurrentCamera::Get().SetAimMode(true);
+	CurrentCamera::Get().SetAimMode(true);
 
-	// 空中で構えて、スタミナが残っていればスロー開始
-	if (!isGround && useStamina(AIR_SLOW_STAMINA_COST)) { StartAirSlow(); }
-
+	// 構え始め（空中ならここでスタミナを予約してスロー開始）
 	StartDraw();
 }
 
@@ -142,6 +148,9 @@ void PlayerBowState::Update(void)
 
 void PlayerBowState::Exit(void)
 {
+	// 撃たずに抜けた（被弾・回避キャンセルなど）ときも予約を消す
+	clearReservedStamina();
+
 	// 被弾・回避キャンセルなど、どこから抜けても必ずスローを解除する
 	EndAirSlow();
 
@@ -157,6 +166,19 @@ void PlayerBowState::StartDraw(void)
 	step = STEP::BowStart;
 	chargeFrame = 0.0f;
 	playAnimeBowStart();
+
+	// 地上ではスタミナを使わない
+	if (isGround) { return; }
+
+	// 空中：1本ごとにスタミナを予約する
+	if (reserveStamina(AIR_SLOW_STAMINA_COST)) {
+		// 予約できたらスロー（連射中ならそのまま継続）
+		if (!isAirSlow) { StartAirSlow(); }
+	}
+	else {
+		// 予約できなければスロー終了（普通に落ちながら撃つ）
+		EndAirSlow();
+	}
 }
 
 void PlayerBowState::Shoot(void)
@@ -171,17 +193,8 @@ void PlayerBowState::Shoot(void)
 	const Vector3 dir = CalcAimDir(aimDist);
 	spawnArrow(getBowPos(), dir, power, aimDist);
 
-	//printfDx("aimDist:%.0f  bowPos(%.0f,%.0f,%.0f)  camPos(%.0f,%.0f,%.0f)\n",
-	//	aimDist, getBowPos().x, getBowPos().y, getBowPos().z,
-		//CurrentCamera::Get().GetPos().x, CurrentCamera::Get().GetPos().y, CurrentCamera::Get().GetPos().z);
-
-	//// 反動：照準と逆方向（XZ）へ少し下がる。強い矢ほど大きく
-	//// 減速は GroundMotionController の Drag に任せる
-	//Vector3 back = Vector3(-dir.x, 0.0f, -dir.z);
-	//if (back.LengthSq() > 0.0001f) {
-	//	back.Normalize();
-	//	motion.SetHorizontalVelocity(back * (RECOIL_POWER * power));
-	//}
+	// 撃ったので予約分は使い切り
+	clearReservedStamina();
 
 	step = STEP::BowEnd;
 	playAnimeBowEnd();
@@ -246,8 +259,8 @@ void PlayerBowState::UpdateAirSlow(void)
 	const Vector3 v = getVelocity();
 	if (v.y < AIR_FALL_MAX) { addVelocity(Vector3(0.0f, AIR_FALL_MAX - v.y, 0.0f)); }
 
-	// スタミナ消費。足りなくなったら解除
-	if (!useStamina(AIR_SLOW_STAMINA_COST)) { EndAirSlow(); return; }
+	// スタミナは構えるときに予約済み。スロー中は回復させない
+	stopStaminaRegen();
 
 	// 着地したら解除
 	if (isGround) { EndAirSlow(); }

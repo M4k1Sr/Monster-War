@@ -32,7 +32,12 @@ public:
 	PlayerBowState(
 		GroundMotionController& motion,
 		const bool& isGround,
-		std::function<bool(float)> useStamina,
+
+		std::function<bool(float)> reserveStamina,
+		std::function<void(void)> clearReservedStamina,
+		std::function<void(void)> stopStaminaRegen,
+
+		float AIR_SLOW_STAMINA_COST,
 
 		float& chargeFrame,
 		float& chargeRatio,
@@ -107,9 +112,6 @@ private:
 	// 滞空中の落下速度上限
 	const float AIR_FALL_MAX = -1.0f;
 
-	// 空中スロー中に1フレームで減るスタミナ量
-	const float AIR_SLOW_STAMINA_COST = 1.0f;
-
 	// スロー保持フレーム（解除は自前で行うので十分長く）
 	const int HOLD_LONG = 9999;
 
@@ -121,8 +123,16 @@ private:
 	GroundMotionController& motion;
 	// 接地判定
 	const bool& isGround;
+
 	// スタミナ消費
-	const std::function<bool(float)> useStamina;
+	// スタミナの予約（足りなければ予約せず false）
+	const std::function<bool(float)> reserveStamina;
+	// スタミナの予約を消す（撃った・構えをやめた）
+	const std::function<void(void)> clearReservedStamina;
+	// スタミナの回復を止める
+	const std::function<void(void)> stopStaminaRegen;
+
+	const float AIR_SLOW_STAMINA_COST;
 
 	// チャージフレーム数
 	float& chargeFrame;

@@ -64,7 +64,8 @@ Player::Player()
 	justPhase(JUST_PHASE::None),
 	king_Sword(nullptr),
 	paraseil(nullptr),
-	isTired(false)
+	isTired(false),
+	reservedStamina(0.0f)
 {
 	hp = 200;
 	invincibleFrame = 60.0f;
@@ -314,6 +315,7 @@ void Player::Load(void)
 			300.0f,
 			*paraseilMotionController,
 			footHeight, isGround, isOpenParaseil,stamina,
+			[&](float cost) { return UseStamina(cost); },
 			[&]() { AnimePlay(ANIME_TYPE::Hang); },
 			[&]() { AnimePlay(ANIME_TYPE::JumpEnd); },
 			[&]() { return IsAnimeEnd(); },
@@ -402,7 +404,10 @@ void Player::Load(void)
 		new PlayerBowState(
 			*groundMotionController,
 			isGround,
-			[&](float cost) { return UseStamina(cost); },
+			[&](float cost) { return ReservedStamina(cost); },
+			[&]() { ClearReservedStamina(); },
+			[&]() { StopStaminaRegen(); }, 
+			STAMINA_MAX / 3.0f,
 			bowCharge,
 			chargeRatio,
 			[&]() { return Vector3(MV1GetFramePosition(trans.model, BOW_HAND_FRAME)); },
@@ -682,9 +687,30 @@ void Player::DrawReticle(float chargeRatio)
 
 bool Player::UseStamina(float cost)
 {
-	if (stamina < cost) { return false; }
+	if (isTired || stamina <= 0.0f) { return false; }
 
 	stamina -= cost;
+
+	// 使ったら少しの間回復しない
+	staminaRegenDelay = STAMINA_REGEN_DELAY;
+
+	// 0になったら息切れ
+	if (stamina <= 0.0f) { stamina = 0.0f; isTired = true; }
+
+	return true;
+}
+
+bool Player::ReservedStamina(float cost)
+{
+	// 息切れ中、または空っぽなら予約しない
+	if (isTired || stamina <= 0.0f) { return false; }
+
+	// 足りなければ残り全部を使う（最後の1本はゼルダと同じく撃てる）
+	const float use = (std::min)(cost, stamina);
+
+	// 残りから引いて、引いたぶんを予約に入れる
+	stamina -= use;
+	reservedStamina = use;
 
 	// 使ったら少しの間回復しない
 	staminaRegenDelay = STAMINA_REGEN_DELAY;
@@ -815,7 +841,7 @@ void Player::SubDraw(void)
 //		}
 //	}
 //
-	DrawFormatString(300, 0, 0xffffff, "stamina %f", stamina);
+	//DrawFormatString(300, 0, 0xffffff, "stamina %f", stamina);
 //
 //	DrawFormatString(800, 150, 0xffffff, "posX:%.3f posY:%.3f posZ:%.3f", trans.pos.x, trans.pos.y, trans.pos.z);
 //	//	const float global = TimeScale::Get();

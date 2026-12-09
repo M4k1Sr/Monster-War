@@ -21,6 +21,7 @@ public:
 		const bool& isGround,
 		bool& isOpenParaseil,
 		float& stamina,
+		std::function<bool(float)> useStamina,
 		std::function<void(void)> playAnimeHang,
 		std::function<void(void)> playAnimeJumpEnd,
 		std::function<bool(void)> isAnimeEnd,
@@ -77,6 +78,9 @@ private:
 
 	// スタミナ
 	float& stamina;
+
+	// スタミナを使う関数ポインタ
+	const std::function<bool(float)> useStamina;
 
 	// ハングアニメーションの再生関数のポインタ
 	const std::function<void(void)> playAnimeHang;

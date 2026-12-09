@@ -24,6 +24,8 @@ PlayerParaseilMoveState::PlayerParaseilMoveState(
 
 	float& stamina,
 
+	std::function<bool(float)> useStamina,
+
 	std::function<void(void)> playAnimeHang,
 	std::function<void(void)> playAnimeJumpEnd,
 
@@ -56,6 +58,7 @@ PlayerParaseilMoveState::PlayerParaseilMoveState(
 
 	stamina(stamina),
 
+	useStamina(useStamina),
 	playAnimeHang(playAnimeHang),
 	playAnimeJumpEnd(playAnimeJumpEnd),
 
@@ -123,6 +126,9 @@ void PlayerParaseilMoveState::Update(void)
 
 		// 移動方向入力を取得
 		Vector3 inputVec = InputVec();
+
+		// スタミナが減る
+		useStamina(0.1f);
 
 		// 移動量の最大値を更新する
 		motion.SetMoveSpeed(ACCEL_MAX * inputVec.Length());

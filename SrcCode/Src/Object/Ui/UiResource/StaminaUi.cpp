@@ -10,7 +10,7 @@ StaminaUi::StaminaUi(const Player& player) :
 	UiBase(),
 	player(&player),
 	ratio(1.0f),
-	displayRatio(1.0f),
+	reservedRatio(1.0f), 
 	fullCounter(0),
 	isTired(false),
 	screenPos(),
@@ -21,7 +21,7 @@ StaminaUi::StaminaUi(const Player& player) :
 void StaminaUi::SubInit(void)
 {
 	ratio = 1.0f;
-	displayRatio = 1.0f;
+	reservedRatio = 1.0f;
 	fullCounter = 0;
 	isTired = false;
 	isOnScreen = false;
@@ -51,28 +51,39 @@ void StaminaUi::SubDraw(void)
 
 	BeginBlend();
 
-	// 背景（一周分）
+	// 空っぽの部分（一周分）
 	DrawArc(1.0f, COLOR_BACK);
 
-	// ゲージ本体
-	DrawArc(displayRatio, isTired ? COLOR_TIRED : COLOR_NORMAL);
+	// 予約分（ピンク）：残り＋予約の長さで描く
+	DrawArc(reservedRatio, COLOR_RESERVED);
+
+	// 残りのスタミナ（緑）：ピンクの上に重ねる
+	DrawArc(ratio, isTired ? COLOR_TIRED : COLOR_NORMAL);
 
 	EndBlend();
 }
 
 void StaminaUi::UpdateRatio(void)
 {
-	const float max = static_cast<float>(player->GetStaminaMax());
+	const float max = player->GetStaminaMax();
 
 	// 0 除算防止
-	ratio = (max > 0.0f)
-		? std::clamp(static_cast<float>(player->GetStamina()) / max, 0.0f, 1.0f)
-		: 0.0f;
+	if (max <= 0.0f) {
+		ratio = reservedRatio = 0.0f;
+		isTired = player->IsTired();
+		return;
+	}
+
+	const float stamina = player->GetStamina();
+	const float reserved = player->GetReservedStamina();
+
+	// 残り（緑）
+	ratio = std::clamp(stamina / max, 0.0f, 1.0f);
+
+	// 残り＋予約分（ピンク）
+	reservedRatio = std::clamp((stamina + reserved) / max, 0.0f, 1.0f);
 
 	isTired = player->IsTired();
-
-	// 表示用の割合を少しずつ近づける
-	displayRatio += (ratio - displayRatio) * FOLLOW_RATE;
 }
 
 void StaminaUi::UpdateScreenPos(void)

@@ -47,11 +47,10 @@ private:
 	const Vector2 SCREEN_OFFSET = Vector2(-50.0f, 0.0f);
 
 	// 色
-	const unsigned int COLOR_NORMAL = 0x33ff66; // 通常
-	const unsigned int COLOR_TIRED  = 0xff3333; // 息切れ
-	const unsigned int COLOR_BACK   = 0x333333; // 背景の円
-
-#pragma endregion
+	const unsigned int COLOR_NORMAL = 0x33ff66; // 残りのスタミナ
+	const unsigned int COLOR_TIRED = 0xff3333; // 息切れ
+	const unsigned int COLOR_RESERVED = 0xffd0d8; // 今の構えで使っているぶん
+	const unsigned int COLOR_BACK = 0x202020; // 空っぽの部分
 
 	// 参照するプレイヤー
 	const Player* player;
@@ -59,8 +58,8 @@ private:
 	// 実際の割合（0.0〜1.0）
 	float ratio;
 
-	// 表示用の割合（ratio に少しずつ近づける）
-	float displayRatio;
+	// 予約分も含めた割合（0.0〜1.0）
+	float reservedRatio;
 
 	// 満タンになってからのフレーム数
 	int fullCounter;
