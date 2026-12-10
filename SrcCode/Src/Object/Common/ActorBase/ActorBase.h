@@ -49,6 +49,9 @@ public:
 	// 解放処理
 	virtual void Release(void);
 
+	// ポーズ中も更新するか（true = ポーズ中も更新する。UIなどで override する）
+	virtual bool IsUpdateWhilePaused(void)const { return false; }
+
 	// モデルを複製する
 	void ModelDuplicate(int model) { trans.Duplicate(model); }
 

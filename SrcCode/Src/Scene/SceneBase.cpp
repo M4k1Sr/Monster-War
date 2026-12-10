@@ -14,6 +14,7 @@
 #include "../Manager/Collision/CollisionManager.h"
 #include "../Object/Common/ActorBase/ActorBase.h"
 #include "../Object/Common/SkyBox/SkyBox.h"
+#include "../Manager/Pause/PauseState.h"
 
 #include "Common/PostEffect/PostEffectBase.h"
 
@@ -100,6 +101,17 @@ void SceneBase::Update(void)
 	if (camera != nullptr) { camera->Apply(); }
 
 	// オブジェクト全ての更新処理
+	// ポーズ中（ヒント表示中など）は、ポーズ中も動くもの（UI）だけ更新する
+	if (PauseState::IsPaused()) {
+		for (ActorBase* actor : actors) {
+			if (actor->IsUpdateWhilePaused()) { actor->Update(); }
+		}
+
+		// ポストエフェクトだけは動かしておく（当たり判定・カメラは止める）
+		for (PostEffectBase* postEffect : postEffects) { postEffect->Update(); }
+		return;
+	}
+
 	for (ActorBase* actor : actors) { actor->Update(); }
 
 	// 当たり判定更新

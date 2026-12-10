@@ -521,7 +521,7 @@ private:
 	// 気流の長さ（足元から先端まで）
 	static constexpr float STORM_WIND_LENGTH = 3000.0f;
 	// 気流が出ている時間
-	static constexpr float STORM_WIND_TIME = 60.0f;
+	static constexpr float STORM_WIND_TIME = 120.0f;
 	// 気流の太さ（半径）
 	static constexpr float STORM_WIND_RADIUS = 400.0f;
 	// 足元での風の強さ（1フレームあたりに足す速度）

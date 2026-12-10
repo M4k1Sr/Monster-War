@@ -5,6 +5,8 @@
 #include "../Common/ActorBase/ActorBase.h"
 
 class UiBase;
+class HintUi;
+class Player;
 
 // UIをまとめて管理するクラス
 // ・各UIは子アクター（AddChildActor）として持つ
@@ -60,7 +62,18 @@ private:
 	// 各UIの生成
 	void CreateUis(void);
 
+	// ヒントの登録
+	void RegisterHints(HintUi& hint, const Player& player);
+
+	// ヒントを出すまでの待ちフレーム
+	static constexpr int SKYRISE_HINT_WAIT = 60;	// 地上で使える状態が続いたら
+	static constexpr int STORM_HINT_WAIT = 30;		// 滑空が続いたら
+	static constexpr int BOW_HINT_WAIT = 180;		// 前進スキルのヒントを見たあと、滑空が続いたら
+
 protected:
+
+	// ポーズ中（ヒント表示中など）もUIは動かす
+	bool IsUpdateWhilePaused(void)const override { return true; }
 
 	// 描画タイプは常に Ui（ActorBase::Update で毎フレーム戻されるため）
 	ACTOR_DRAW_TYPE DefaultDrawType(void)const override { return ACTOR_DRAW_TYPE::Ui; }

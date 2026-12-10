@@ -127,6 +127,7 @@
     <ClCompile Include="Src\Object\Ui\UiResource\ButtonIcon.cpp" />
     <ClCompile Include="Src\Object\Ui\UiResource\PlayerHpUi.cpp" />
     <ClCompile Include="Src\Object\Ui\UiResource\SkillPromptUi.cpp" />
+    <ClCompile Include="Src\Object\Ui\UiResource\HintUi.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Src\Application\resource.h" />
@@ -284,6 +285,7 @@
     <ClInclude Include="Src\Object\Ui\UiResource\ButtonIcon.h" />
     <ClInclude Include="Src\Object\Ui\UiResource\PlayerHpUi.h" />
     <ClInclude Include="Src\Object\Ui\UiResource\SkillPromptUi.h" />
+    <ClInclude Include="Src\Object\Ui\UiResource\HintUi.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Src\Shader\Common\Pixel\ModelFog.hlsli" />

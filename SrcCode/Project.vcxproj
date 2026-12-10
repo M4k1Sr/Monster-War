@@ -255,6 +255,7 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     <ClCompile Include="Src\Object\Ui\UiResource\BossHpUi.cpp" />
     <ClCompile Include="Src\Object\Ui\UiResource\BottomGuideUi.cpp" />
     <ClCompile Include="Src\Object\Ui\UiResource\ButtonIcon.cpp" />
+    <ClCompile Include="Src\Object\Ui\UiResource\HintUi.cpp" />
     <ClCompile Include="Src\Object\Ui\UiResource\PlayerHpUi.cpp" />
     <ClCompile Include="Src\Object\Ui\UiResource\SkillPromptUi.cpp" />
     <ClCompile Include="Src\Object\Ui\UiResource\StaminaUi.cpp" />
@@ -402,6 +403,7 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     <ClInclude Include="Src\Object\Ui\UiResource\BossHpUi.h" />
     <ClInclude Include="Src\Object\Ui\UiResource\BottomGuideUi.h" />
     <ClInclude Include="Src\Object\Ui\UiResource\ButtonIcon.h" />
+    <ClInclude Include="Src\Object\Ui\UiResource\HintUi.h" />
     <ClInclude Include="Src\Object\Ui\UiResource\PlayerHpUi.h" />
     <ClInclude Include="Src\Object\Ui\UiResource\SkillPromptUi.h" />
     <ClInclude Include="Src\Object\Ui\UiResource\StaminaUi.h" />

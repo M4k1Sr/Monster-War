@@ -11,6 +11,8 @@ ButtonIcon::ButtonIcon(void)
 	Add(KEY_TYPE::PlayerStorm, "Pad_B.png", "Key_R.png");			// ストーム（空中の前進スキル）
 	Add(KEY_TYPE::PlayerBow, "Pad_RT.png", "Key_E.png");			// 弓
 	Add(KEY_TYPE::PlayerFastDash, "Pad_A.png", "Key_Shift.png");	// 全力ダッシュ
+	Add(KEY_TYPE::Enter, "Pad_B.png", "Key_Space.png");			// 決定（ヒントの「次へ」）
+	Add(KEY_TYPE::Cancel, "Pad_A.png", "Key_Esc.png");			// キャンセル（ヒントの「閉じる」）
 }
 
 ButtonIcon::~ButtonIcon(void)
