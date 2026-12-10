@@ -30,7 +30,7 @@ public:
 	// æ“¾
 	static SoundManager& GetIns(void) { return *ins; }
 	// I—¹ˆ—/íœ
-	static void DeleteIns(void) { if (ins != nullptr) { ins->Release(); delete ins; } }
+	static void DeleteIns(void) { if (ins != nullptr) { ins->Release(); delete ins; ins = nullptr; } }
 #pragma endregion
 
 	// XV

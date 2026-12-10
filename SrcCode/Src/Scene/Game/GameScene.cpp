@@ -163,6 +163,9 @@ void GameScene::SubPostLoad(void)
 void GameScene::SubPostInit(void)
 {
 	//AddPostEffect(new FocusLinesPostEffect(1.5f, 18.0f, 100.0f));
+
+	// BGM再生（SubPostLoadは非同期ロード中なので、ロード完了後のここで鳴らす）
+	Snd::GetIns().Play("BGM");
 }
 
 void GameScene::SubPostUpdate(void)

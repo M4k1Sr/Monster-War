@@ -70,6 +70,7 @@ void SoundManager::Release(void)
 		sound.second.clear();
 	}
 	sounds.clear();
+	soundInfos.clear();
 
 	SOUND_TABLE.clear();
 }
@@ -132,12 +133,12 @@ void SoundManager::Play(const std::string& id)
 {
 	// テーブルにIDがなかったらエラー通知して終了
 	if (!SOUND_TABLE.contains(id)) {
-		std::cerr << "指定のIDが見つからない為、音声を再生できませんでした" << '\n';
+		printfDx("音声IDが見つかりません ID:%s\n", id.c_str());
 		return;
 	}
 	// サウンドデータがあるか確認する
 	if (!soundInfos.contains(id) || !sounds.contains(id)) {
-		std::cerr << "指定のIDの音声が正常に読み込まれていなかった為、音声を再生できませんでした" << '\n';
+		printfDx("音声が読み込まれていません（読み込みシーンを確認） ID:%s\n", id.c_str());
 		return;
 	}
 
@@ -155,8 +156,12 @@ void SoundManager::Play(const std::string& id)
 		// ループ再生するかどうか
 		auto loop = (SOUND_TABLE.at(id).loop) ? DX_PLAYTYPE_LOOP : DX_PLAYTYPE_BACK;
 
-		// 再生
-		PlaySoundMem(info.id, loop, true);
+		// 再生（失敗したらパスを表示する）
+		if (PlaySoundMem(info.id, loop, true) == -1) {
+			printfDx("音声の再生に失敗しました ID:%s パス:%s\n", id.c_str(), SOUND_TABLE.at(id).path.c_str());
+		}
+
+		info.paused = false;
 
 		// 再生したのでインターバルをセット
 		soundInfos.at(id).playInterval = PLAY_INTERVAL_TIME;
@@ -234,6 +239,9 @@ void SoundManager::PausePlay(void)
 
 			// 途中から再生
 			PlaySoundMem(info.id, loop, false);
+
+			// 再開したので一時停止フラグを戻す
+			info.paused = false;
 		}
 	}
 }
@@ -247,6 +255,10 @@ void SoundManager::SoundInfoAdd(const std::pair<const std::string, SoundTable>& 
 	soundInfos[data.first] = {};
 	sounds[data.first] = {};
 
+	// BGMはファイルから少しずつ読みながら再生する（メモリに全部展開しない）
+	const bool isBgm = (data.second.type == "BGM");
+	if (isBgm) { SetCreateSoundDataType(DX_SOUNDDATATYPE_FILE); }
+
 	// 最大同時再生数の数だけ音声を読み込む と同時に初期化も行う
 	for (unsigned char i = 0; i < data.second.maxDupli; i++) {
 
@@ -255,9 +267,17 @@ void SoundManager::SoundInfoAdd(const std::pair<const std::string, SoundTable>& 
 		work.id = LoadSoundMem(data.second.path.c_str());
 		work.paused = false;
 
+		// 読み込み失敗（同期ロード時のみここで検出できる。非同期ロード時はPlayで検出）
+		if (work.id == -1) {
+			printfDx("音声の読み込みに失敗しました ID:%s パス:%s\n", data.first.c_str(), data.second.path.c_str());
+		}
+
 		// 一時変数にまとめて生成した情報を配列に追加する
 		sounds.at(data.first).emplace_back(work);
 	}
+
+	// 読み込み方法を元に戻す（SEはメモリに展開して即座に鳴らせるようにする）
+	if (isBgm) { SetCreateSoundDataType(DX_SOUNDDATATYPE_MEMNOPRESS); }
 }
 
 int SoundManager::VolumeValue(std::string id)

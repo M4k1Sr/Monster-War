@@ -10,8 +10,10 @@
 
 #include "../../Manager/Camera/MultifuncCamera/MultifuncCamera.h"
 
-#include"../../Manager/Input/KeyManager.h"
+#include"../../Manager/Input/InputManager.h"
 #include"../../Manager/Sound/SoundManager.h"
+
+#include "../../Utility/Utility.h"
 
 class GameDebugScene : public SceneBase
 {
@@ -28,17 +30,22 @@ private:
 
 #pragma region 主要関数再定義
 	// 初期化
-	void SubPostInit(void)override { 
-		camera.ChangeModeFree(Deg2Rad(2.0f), 10.0f, camera.GetPos(), camera.GetAngle()); 
+	void SubPostInit(void)override {
+		camera.ChangeModeFree(Deg2Rad(2.0f), 10.0f, camera.GetPos(), camera.GetAngle());
 
-		Snd::GetIns().AllStop();
+		// 止めるのではなく一時停止（抜けるときにPausePlayで再開できるように）
+		Snd::GetIns().Pause();
 	}
 
 	// 更新
 	void SubPostUpdate(void)override {
 
-		if (Key::GetIns().GetInfo(KEY_TYPE::DEBUG_MODE_TOPUPDATE).now) { TopUpdate(); Snd::GetIns().PausePlay(); }
-		else { Snd::GetIns().AllStop(); }
+		const auto& topUpdateKey = Key::GetIns().GetInfo(KEY_TYPE::DEBUG_MODE_TOPUPDATE);
+
+		// 押した瞬間に再開、押している間は下のシーンを更新、離した瞬間に一時停止
+		if (topUpdateKey.down) { Snd::GetIns().PausePlay(); }
+		if (topUpdateKey.now) { TopUpdate(); }
+		if (topUpdateKey.up) { Snd::GetIns().Pause(); }
 
 		camera.Update();
 
@@ -49,7 +56,6 @@ private:
 			SceneManager::GetIns().PopScene();
 		}
 	}
-
 	// 終了
 	void SubPreRelease(void) { CameraReset(); Snd::GetIns().PausePlay(); }
 #pragma endregion
