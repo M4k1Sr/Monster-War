@@ -50,6 +50,8 @@
 
 #include "../../Object/Stage/Wind/WindZone.h"
 
+#include "../../Manager/Effect/Effect.h"
+
 Player::Player()
 	:
 	CharacterBase("Data/Parameter/Player/"),
@@ -805,6 +807,11 @@ void Player::SubUpdate(void)
 	// カメラへ反映（nullptrなら通常モードに戻る）
 	CurrentCamera::Get().SetLockOnTarget(lockOnTarget);
 
+	// 滑空中の風の筋
+	if (IsGliding() && GetPhysicsBody() != nullptr) {
+		Effect::GlideTrail(trans.pos, GetPhysicsBody()->GetVelocity());
+	}
+
 	// 死亡判定
 	if (IsDead()) { OnDeath(); }
 
@@ -874,6 +881,9 @@ void Player::Damage(int damage) {
 	hp = (std::max)(0, hp - damage);
 
 	invincibleFrame = 60;
+
+	// 被ダメージのエフェクト
+	Effect::PlayerDamage(trans.pos);
 
 	if (IsDead() || IsInvincible()) { return; }
 
@@ -956,6 +966,9 @@ void Player::StartJustDodgeSlow(void)
 
 	// 敵グループだけスロー。解除は EndJustDodge で自分で行うので hold は十分長くする
 	TimeScale::GetIns().SetGroupScale(TimeScale::GROUP::Enemy, ENEMY_SLOW_SCALE, HOLD_LONG, 0);
+
+	// ジャスト回避のエフェクト
+	Effect::JustDodge(trans.pos);
 
 }
 
@@ -1041,6 +1054,9 @@ void Player::UseStormWind(const Vector3& inputDir)
 
 	// 生成
 	stormWind->Spawn(pos, dir);
+
+	// 前進スキルのエフェクト
+	Effect::StormLaunch(trans.pos, dir);
 
 	// クールタイム設定
 	stormCoolTimer = STORM_COOL_TIME;

@@ -31,6 +31,7 @@
 #include "Weapon/IceGeiraTornado.h"
 
 #include "WarpHole.h"
+#include "../../../Manager/Effect/Effect.h"
 #include "../../Common/Shader/WarpDissolveShader.h"
 
 void IceGeira::Load(void)
@@ -425,6 +426,51 @@ void IceGeira::SubUpdate(void)
 
 	// 体のカプセルを骨に合わせる
 	UpdateBodyColliders();
+
+	// エフェクト
+	UpdateEffects();
+}
+
+void IceGeira::UpdateEffects(void)
+{
+	const int nowState = GetState();
+
+	// ===== 咆哮：入った瞬間から、少しおきに衝撃波 =====
+	if (nowState == static_cast<int>(STATE::Roar)) {
+
+		if (fxPrevState != nowState) {
+			roarFxTimer = 0.0f;
+			roarFxCount = 0;
+		}
+
+		if (roarFxCount < ROAR_WAVE_NUM && roarFxTimer >= roarFxCount * ROAR_WAVE_INTERVAL) {
+			// 形態変化の咆哮は強く
+			Effect::RoarWave(GetHeadPos(), isPhaseRoar);
+			roarFxCount++;
+		}
+
+		roarFxTimer += GetTimeScale();
+	}
+
+	fxPrevState = nowState;
+
+	// ===== 突き上げの予兆：下のホールから上へ伸びる柱 =====
+	if (isOmen && warpPurpose == IceGeiraWarpState::WARP_PURPOSE::ToRise) {
+		Effect::RiseOmen(warpPos, riseTargetY, RISE_OMEN_RADIUS);
+	}
+
+	// ===== 撃破・墜落 =====
+	if (isDie && !fxPrevDie) { Effect::BossDefeat(GetHeadPos()); }
+	if (isFlyEnd && !fxPrevFlyEnd) { Effect::BossCrash(trans.pos); }
+
+	fxPrevDie = isDie;
+	fxPrevFlyEnd = isFlyEnd;
+}
+
+Vector3 IceGeira::GetHeadPos(void) const
+{
+	if (bodyFrames[0] < 0) { return trans.pos; }
+	return MV1GetFramePosition(trans.model, bodyFrames[0]);
 }
 
 
@@ -973,6 +1019,9 @@ void IceGeira::SetVisible(bool visible)
 	// ----- 出てきた：出口ホールの向こう側だけ見せる -----
 	// （出きったら UpdateWarpCut で出口を閉じる）
 	StartWarpCut(WARP_CUT::Exit, exitHolePos, exitDir);
+
+	// ホールから飛び出してくる氷しぶき
+	Effect::WarpBurst(exitHolePos, exitDir);
 
 	// 突き上げなら、上昇の行き先に入口を開いておく
 	if (warpPurpose == IceGeiraWarpState::WARP_PURPOSE::ToRise)

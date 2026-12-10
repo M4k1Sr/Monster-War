@@ -40,6 +40,12 @@ public:
 	// 壊れているか
 	bool IsBroken(void)const { return isBroken; }
 
+	// 穴の向き（ワールド、長さ1）
+	Vector3 GetHoleDir(void)const { return GetFrameAxis(HOLE_LOCAL_AXIS); }
+
+	// 指定の位置から撃ったとき、穴に沿って当たる角度か
+	bool IsAimableFrom(const Vector3& from)const;
+
 private:
 
 #pragma region 定数

@@ -8,6 +8,14 @@
 #include "../../Common/ActorBase/ActorBase.h"
 #include "../../Common/MotionController/ParaseilMotionController.h"
 
+#include "../../../Manager/Effect/Effect.h"
+
+namespace
+{
+	// プレイヤーの座標から足元までの高さ（Player::FOOT_OFFSET と合わせる）
+	constexpr float FX_FOOT_OFFSET = 90.0f;
+}
+
 PlayerSkyRiseState::PlayerSkyRiseState(
 	float UP_POWER,
 	const float MAX_SKYRISE_HEIGHT,
@@ -105,9 +113,18 @@ void PlayerSkyRiseState::Update(void)
 		// 溜め中
 		chargeFrame++;
 
+		// 足元の位置（エフェクト用）
+		const Vector3 feetPos = playerTrans.pos - Vector3(0.0f, FX_FOOT_OFFSET, 0.0f);
+
+		// 溜めのエフェクト
+		Effect::SkyRiseCharge(feetPos, chargeFrame / CHARGE_COMPLETE_FRAME);
+
 		// チャージ完了判定
 		if (!chargeCompleteFlg && chargeFrame >= CHARGE_COMPLETE_FRAME) {
 			chargeCompleteFlg = true;
+
+			// 溜めきったエフェクト
+			Effect::SkyRiseChargeMax(feetPos);
 		}
 
 		// 離した判定（毎フレーム見る）
@@ -129,6 +146,9 @@ void PlayerSkyRiseState::Update(void)
 
 				// 足元に上昇気流を出す
 				spawnSkyRiseWind();
+
+				// 飛び上がるエフェクト
+				Effect::SkyRiseLaunch(feetPos);
 
 				// 重力付与×
 				setGravityEnabled(false);

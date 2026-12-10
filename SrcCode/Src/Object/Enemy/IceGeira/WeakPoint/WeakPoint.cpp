@@ -5,6 +5,9 @@
 #include "../../../Common/Collider/ColliderBase.h"
 #include "../../../Common/Collider/SphereCollider.h"
 
+#include "../../../../Application/Application.h"
+#include "../../../../Manager/Effect/Effect.h"
+
 WeakPoint::WeakPoint(
 	const Transform& ownerTrans,
 	const std::string& frameNameA,
@@ -74,6 +77,26 @@ void WeakPoint::SubUpdate(void)
 	const Vector3 posB = MV1GetFramePosition(ownerTrans.model, frameB);
 
 	trans.pos = (posA + posB) * 0.5f;
+
+	// 弱点の光（見えていて壊れていないときだけ）
+	// カメラから見て穴の正面なら強く光らせる（矢はほぼカメラの向きに飛ぶため）
+	if (isActive && !isBroken) {
+		Effect::WeakPointGlow(trans.pos, RADIUS, GetHoleDir(), IsAimableFrom(GetCameraPosition()));
+	}
+}
+
+bool WeakPoint::IsAimableFrom(const Vector3& from) const
+{
+	Vector3 dir = trans.pos - from;
+	const float lenSq = dir.LengthSq();
+	if (lenSq < 0.0001f) { return false; }
+	dir = dir / std::sqrt(lenSq);
+
+	const Vector3 holeDir = GetHoleDir();
+	if (holeDir.LengthSq() < 0.0001f) { return false; }
+
+	// IsHitThroughHole と同じ基準（表からでも裏からでも）
+	return std::fabs(dir.Dot(holeDir)) >= HIT_COS;
 }
 
 void WeakPoint::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const CollisionResult& result)
@@ -93,6 +116,9 @@ void WeakPoint::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, cons
 
 	hp--;
 
+	// 当たったエフェクト
+	Effect::WeakPointHit(trans.pos, RADIUS);
+
 	// ボスにヒットを知らせる（ひるみ・HP表示用）
 	if (onHit) { onHit(); }
 
@@ -101,6 +127,9 @@ void WeakPoint::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, cons
 	{
 		isBroken = true;
 		UpdateJudge();
+
+		// 壊れたエフェクト
+		Effect::WeakPointBreak(trans.pos, RADIUS);
 
 		if (onBroken) { onBroken(); }
 	}
@@ -164,7 +193,8 @@ bool WeakPoint::IsHitThroughHole(const ColliderBase& other) const
 }
 void WeakPoint::SubDraw(void)
 {
-	// ===== デバッグ：弱点の可視化 =====
+	// ===== デバッグ：弱点の可視化（見た目はエフェクトで出すので、デバッグ表示のときだけ） =====
+	if (!App::GetIns().IsDrawDebug()) { return; }
 	if (isBroken || !isActive) { return; }
 
 	// 残りHPで色を変える（満タン：水色、残り1：赤）

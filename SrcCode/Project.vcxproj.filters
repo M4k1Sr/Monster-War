@@ -128,6 +128,8 @@
     <ClCompile Include="Src\Object\Ui\UiResource\PlayerHpUi.cpp" />
     <ClCompile Include="Src\Object\Ui\UiResource\SkillPromptUi.cpp" />
     <ClCompile Include="Src\Object\Ui\UiResource\HintUi.cpp" />
+    <ClCompile Include="Src\Manager\Effect\Effect.cpp" />
+    <ClCompile Include="Src\Manager\Effect\EffectManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Src\Application\resource.h" />
@@ -286,6 +288,8 @@
     <ClInclude Include="Src\Object\Ui\UiResource\PlayerHpUi.h" />
     <ClInclude Include="Src\Object\Ui\UiResource\SkillPromptUi.h" />
     <ClInclude Include="Src\Object\Ui\UiResource\HintUi.h" />
+    <ClInclude Include="Src\Manager\Effect\Effect.h" />
+    <ClInclude Include="Src\Manager\Effect\EffectManager.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Src\Shader\Common\Pixel\ModelFog.hlsli" />

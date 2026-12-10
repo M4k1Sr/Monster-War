@@ -152,6 +152,8 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Src\Manager\Camera\TitleCamera\TitleCamera.cpp" />
+    <ClCompile Include="Src\Manager\Effect\Effect.cpp" />
+    <ClCompile Include="Src\Manager\Effect\EffectManager.cpp" />
     <ClCompile Include="Src\Object\Common\Shader\WarpDissolveShader.cpp" />
     <ClCompile Include="Src\Object\Common\Shader\WarpHoleShader.cpp" />
     <ClCompile Include="Src\Object\Enemy\IceGeira\IceGeira.cpp" />
@@ -279,6 +281,8 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
   <ItemGroup>
     <ClInclude Include="resource1.h" />
     <ClInclude Include="Src\Manager\Camera\TitleCamera\TitleCamera.h" />
+    <ClInclude Include="Src\Manager\Effect\Effect.h" />
+    <ClInclude Include="Src\Manager\Effect\EffectManager.h" />
     <ClInclude Include="Src\Object\Common\Shader\WarpDissolveShader.h" />
     <ClInclude Include="Src\Object\Common\Shader\WarpHoleShader.h" />
     <ClInclude Include="Src\Object\Enemy\IceGeira\IceGeira.h" />

@@ -40,6 +40,7 @@
 #include "../../Object/Water.h"
 
 #include "../../Object/Ui/UiManager.h"
+#include "../../Manager/Effect/EffectManager.h"
 
 GameScene::GameScene() : SceneBase()
 {
@@ -135,6 +136,9 @@ void GameScene::SubPostLoad(void)
 			return info;
 		}
 	);
+
+	// エフェクト（パーティクル）管理
+	AddActor(new EffectManager);
 
 	AddActor(new UiManager(actors));
 

@@ -6,6 +6,7 @@
 #include "../../../Manager/Input/InputManager.h"
 #include "../../../Manager/Camera/CurrentCamera.h"
 #include "../../../Manager/TimeScale/TimeScale.h"
+#include "../../../Manager/Effect/Effect.h"
 
 #include "../../Common/MotionController/GroundMotionController.h"
 
@@ -111,6 +112,9 @@ void PlayerBowState::Update(void)
 		FaceToAim();
 		chargeFrame++;
 
+		//// 溜めのエフェクト
+		//Effect::BowCharge(getBowPos(), (std::min)(chargeFrame / CHARGE_MAX, 1.0f));
+
 		// 構えアニメが終わったらエイム中へ
 		if (getAnimeRatio() >= 1.0f) {
 			step = STEP::Aiming;
@@ -122,7 +126,12 @@ void PlayerBowState::Update(void)
 		FaceToAim();
 
 		// 引き切りで止める
+		const bool wasMax = chargeFrame >= CHARGE_MAX;
 		chargeFrame = (std::min)(chargeFrame + 1.0f, CHARGE_MAX);
+
+		// 溜めのエフェクト（引き切った瞬間は光らせる）
+		Effect::BowCharge(getBowPos(), chargeFrame / CHARGE_MAX);
+		if (!wasMax && chargeFrame >= CHARGE_MAX) { Effect::BowChargeMax(getBowPos()); }
 
 		// 離したら発射
 		if (!isHold) { Shoot(); }
@@ -192,6 +201,9 @@ void PlayerBowState::Shoot(void)
 	float aimDist = 0.0f;
 	const Vector3 dir = CalcAimDir(aimDist);
 	spawnArrow(getBowPos(), dir, power, aimDist);
+
+	// 放ったエフェクト
+	Effect::BowShoot(getBowPos(), dir, power);
 
 	// 撃ったので予約分は使い切り
 	clearReservedStamina();

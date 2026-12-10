@@ -3,6 +3,7 @@
 #include "../../../Common/Collider/LineCollider.h"
 
 #include "../../../../Utility/Utility.h"
+#include "../../../../Manager/Effect/Effect.h"
 
 Arrow::Arrow(
 	float MAX_SPEED,
@@ -124,6 +125,9 @@ void Arrow::SubUpdate(void)
 	// 放物線に合わせて矢先を下げる
 	LookToMoveVec();
 
+	// 矢の軌跡
+	Effect::ArrowTrail(trans.pos, moveVec, power);
+
 	// 時間切れ
 	if (scale > 0.0f && --lifeCounter <= 0) { Deactivate(); }
 
@@ -148,7 +152,8 @@ void Arrow::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, const Co
 		// 当たり判定は切る（同じ敵に何度もダメージが入らないように）
 		SetJudgeFlg(false);
 		SetIsDraw(false);
-		// ヒットエフェクト・SEはここで
+		// ヒットエフェクト（SEもここで）
+		Effect::ArrowHit(trans.pos, moveVec, other.GetTag() == COLLIDER_TAG::Enemy);
 	}
 }
 

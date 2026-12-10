@@ -5,6 +5,8 @@
 
 #include "../../../Common/Collider/CapsuleCollider.h"
 
+#include "../../../../Manager/Effect/Effect.h"
+
 IceGeiraTornado::IceGeiraTornado(float radius, float height) :
 	ActorBase(),
 	RADIUS(radius),
@@ -75,6 +77,9 @@ void IceGeiraTornado::Vanish(float shrinkFrame)
 
 	// 今の太さから縮める
 	shrinkStartRate = drawRate;
+
+	// 散らばる雪煙
+	Effect::TornadoVanish(trans.pos, RADIUS * drawRate, HEIGHT);
 	timer = 0.0f;
 
 	// 消え始めたら当たらない
@@ -106,6 +111,11 @@ void IceGeiraTornado::SubUpdate(void)
 
 	timer += timeScale;
 
+	// 竜巻のまわりを舞う雪（出きってから）
+	if (state == STATE::Spread || state == STATE::Stay) {
+		Effect::TornadoBody(trans.pos, RADIUS * drawRate, HEIGHT);
+	}
+
 	switch (state) {
 
 	case STATE::Appear:
@@ -113,6 +123,9 @@ void IceGeiraTornado::SubUpdate(void)
 		// 中心でだんだん太くなる
 		const float t = std::clamp(timer / appearFrame, 0.0f, 1.0f);
 		drawRate = 1.0f - (1.0f - t) * (1.0f - t);
+
+		// 予兆：足元の渦（まだ当たらない）
+		Effect::TornadoAppear(trans.pos, RADIUS, t);
 
 		if (timer >= appearFrame) {
 			drawRate = 1.0f;

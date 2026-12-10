@@ -559,6 +559,34 @@ private:
 
 #pragma endregion
 
+#pragma region エフェクト
+
+	// 咆哮の衝撃波を出す回数と間隔（フレーム）
+	static constexpr int ROAR_WAVE_NUM = 3;
+	static constexpr float ROAR_WAVE_INTERVAL = 20.0f;
+
+	// 突き上げの予兆の柱の太さ
+	static constexpr float RISE_OMEN_RADIUS = 500.0f;
+
+	// 前のフレームの状態（状態が変わった瞬間を見つける用）
+	int fxPrevState = -1;
+
+	// 咆哮に入ってからの時間と、出した衝撃波の数
+	float roarFxTimer = 0.0f;
+	int roarFxCount = 0;
+
+	// 前のフレームの死亡・墜落
+	bool fxPrevDie = false;
+	bool fxPrevFlyEnd = false;
+
+	// エフェクトの更新（SubUpdate の最後で呼ぶ）
+	void UpdateEffects(void);
+
+	// 頭の位置（背骨の先頭のボーン）
+	Vector3 GetHeadPos(void) const;
+
+#pragma endregion
+
 #pragma region ステートから呼ぶ関数
 
 	// 動きのパターン

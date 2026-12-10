@@ -5,6 +5,8 @@
 
 #include "../../../Common/Collider/SphereCollider.h"
 
+#include "../../../../Manager/Effect/Effect.h"
+
 IceGeiraIcicle::IceGeiraIcicle(const std::string& modelPath, float radius, const Vector3& baseScale, int baseModel) :
 	ActorBase(),
 	modelPath(modelPath),
@@ -106,6 +108,9 @@ void IceGeiraIcicle::UpdateGrow(float timeScale)
 	const float ease = 1.0f - (1.0f - t) * (1.0f - t);
 	trans.scale = baseScale * (std::max)(ease, MIN_SCALE_RATE);
 
+	// 生えている途中の冷気
+	Effect::IcicleGrow(trans.pos);
+
 	// 伸びきったら照準へ
 	if (timer >= growFrame) {
 		trans.scale = baseScale;
@@ -135,6 +140,11 @@ void IceGeiraIcicle::UpdateAim(float timeScale)
 
 	trans.SetRotation(Quaternion::Slerp(startRot, targetRot, ease));
 
+	// 予兆：狙っている場所へのライン（発射が近づくほど太く・点滅）
+	if (target != nullptr) {
+		Effect::IcicleAimLine(trans.pos, *target, std::clamp(timer / aimFrame, 0.0f, 1.0f));
+	}
+
 	// 照準時間が終わったら、その瞬間の方向で固定して発射
 	if (timer >= aimFrame) {
 
@@ -152,6 +162,9 @@ void IceGeiraIcicle::UpdateFly(float timeScale)
 	// 直進（座標を直接動かす）
 	trans.pos += dir * (speed * timeScale);
 
+	// 冷気の尾
+	Effect::IcicleTrail(trans.pos, dir * speed);
+
 	// 寿命
 	timer += timeScale;
 	if (timer >= lifeFrame) { Deactivate(); }
@@ -168,7 +181,8 @@ void IceGeiraIcicle::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other,
 	// （プレイヤー側のダメージ処理は Player::OnCollision で EnemyIcicle タグを見て行う）
 	if (otherTag == COLLIDER_TAG::Player || otherTag == COLLIDER_TAG::Stage) {
 
-		// TODO : 砕けるエフェクト（Effekseer）をここで再生
+		// 砕けるエフェクト
+		Effect::IcicleBreak(trans.pos);
 
 		Deactivate();
 	}
