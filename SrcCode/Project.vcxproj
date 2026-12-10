@@ -252,6 +252,11 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     <ClCompile Include="Src\Object\Stage\Wind\WindZone.cpp" />
     <ClCompile Include="Src\Object\Ui\UiBase.cpp" />
     <ClCompile Include="Src\Object\Ui\UiManager.cpp" />
+    <ClCompile Include="Src\Object\Ui\UiResource\BossHpUi.cpp" />
+    <ClCompile Include="Src\Object\Ui\UiResource\BottomGuideUi.cpp" />
+    <ClCompile Include="Src\Object\Ui\UiResource\ButtonIcon.cpp" />
+    <ClCompile Include="Src\Object\Ui\UiResource\PlayerHpUi.cpp" />
+    <ClCompile Include="Src\Object\Ui\UiResource\SkillPromptUi.cpp" />
     <ClCompile Include="Src\Object\Ui\UiResource\StaminaUi.cpp" />
     <ClCompile Include="Src\Scene\Common\PostEffect\CRTPostEffect\CRTPostEffect.cpp" />
     <ClCompile Include="Src\Scene\Common\PostEffect\FocusLinesPostEffect\FocusLinesPostEffect.cpp" />
@@ -394,6 +399,11 @@ $(ProjectDir)Lib\Enet;</AdditionalLibraryDirectories>
     <ClInclude Include="Src\Object\Stage\Wind\WindZone.h" />
     <ClInclude Include="Src\Object\Ui\UiBase.h" />
     <ClInclude Include="Src\Object\Ui\UiManager.h" />
+    <ClInclude Include="Src\Object\Ui\UiResource\BossHpUi.h" />
+    <ClInclude Include="Src\Object\Ui\UiResource\BottomGuideUi.h" />
+    <ClInclude Include="Src\Object\Ui\UiResource\ButtonIcon.h" />
+    <ClInclude Include="Src\Object\Ui\UiResource\PlayerHpUi.h" />
+    <ClInclude Include="Src\Object\Ui\UiResource\SkillPromptUi.h" />
     <ClInclude Include="Src\Object\Ui\UiResource\StaminaUi.h" />
     <ClInclude Include="Src\Object\Water.h" />
     <ClInclude Include="Src\pch.h" />

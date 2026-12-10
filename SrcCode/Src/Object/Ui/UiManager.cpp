@@ -6,9 +6,17 @@
 
 #include "../Player/Player.h"
 
+#include <memory>
+
+#include "../Enemy/EnemyManager.h"
+#include "../Enemy/IceGeira/IceGeira.h"
+
 #include "UiResource/StaminaUi.h"
-//#include "HpUi/HpUi.h"
-//#include "BossHpUi/BossHpUi.h"
+#include "UiResource/PlayerHpUi.h"
+#include "UiResource/BossHpUi.h"
+#include "UiResource/ButtonIcon.h"
+#include "UiResource/SkillPromptUi.h"
+#include "UiResource/BottomGuideUi.h"
 
 UiManager::UiManager(std::vector<ActorBase*>& actors) :
 	ActorBase(),
@@ -42,8 +50,28 @@ void UiManager::CreateUis(void)
 #pragma region プレイヤー関連
 
 	if (const Player* player = ActorSerch<Player>(actors)) {
+
+		// 操作ボタンのアイコン（プロンプトと下部ガイドで共有する）
+		auto buttonIcon = std::make_shared<ButtonIcon>();
+
 		AddChildActor(new StaminaUi(*player));
-		//AddChildActor(new HpUi(*player));
+		AddChildActor(new PlayerHpUi(*player));
+		AddChildActor(new SkillPromptUi(*player, buttonIcon));
+		AddChildActor(new BottomGuideUi(*player, buttonIcon));
+	}
+
+#pragma endregion
+
+#pragma region ボス関連
+
+	// エネミーマネージャーの子アクターからボスを探す
+	if (EnemyManager* enemyManager = ActorSerch<EnemyManager>(actors)) {
+		for (ActorBase* enemy : enemyManager->GetChildActors()) {
+			if (const IceGeira* boss = dynamic_cast<IceGeira*>(enemy)) {
+				AddChildActor(new BossHpUi(*boss));
+				break;
+			}
+		}
 	}
 
 #pragma endregion

@@ -67,7 +67,7 @@ Player::Player()
 	isTired(false),
 	reservedStamina(0.0f)
 {
-	hp = 200;
+	hp = HP_MAX;
 	invincibleFrame = 60.0f;
 	isRush = false;
 	SetTimeGroup(TimeScale::GROUP::Player);
@@ -734,6 +734,8 @@ void Player::UpdateStamina(void)
 
 void Player::SubUpdate(void)
 {
+	isGroundForUi = isGround;
+
 	// スキルゲージ回復
 	SkillRecovery();
 

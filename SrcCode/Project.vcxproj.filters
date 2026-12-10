@@ -122,6 +122,11 @@
     <ClCompile Include="Src\Object\Ui\UiBase.cpp" />
     <ClCompile Include="Src\Object\Ui\UiManager.cpp" />
     <ClCompile Include="Src\Object\Ui\UiResource\StaminaUi.cpp" />
+    <ClCompile Include="Src\Object\Ui\UiResource\BossHpUi.cpp" />
+    <ClCompile Include="Src\Object\Ui\UiResource\BottomGuideUi.cpp" />
+    <ClCompile Include="Src\Object\Ui\UiResource\ButtonIcon.cpp" />
+    <ClCompile Include="Src\Object\Ui\UiResource\PlayerHpUi.cpp" />
+    <ClCompile Include="Src\Object\Ui\UiResource\SkillPromptUi.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Src\Application\resource.h" />
@@ -274,6 +279,11 @@
     <ClInclude Include="Src\Object\Ui\UiBase.h" />
     <ClInclude Include="Src\Object\Ui\UiManager.h" />
     <ClInclude Include="Src\Object\Ui\UiResource\StaminaUi.h" />
+    <ClInclude Include="Src\Object\Ui\UiResource\BossHpUi.h" />
+    <ClInclude Include="Src\Object\Ui\UiResource\BottomGuideUi.h" />
+    <ClInclude Include="Src\Object\Ui\UiResource\ButtonIcon.h" />
+    <ClInclude Include="Src\Object\Ui\UiResource\PlayerHpUi.h" />
+    <ClInclude Include="Src\Object\Ui\UiResource\SkillPromptUi.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Src\Shader\Common\Pixel\ModelFog.hlsli" />

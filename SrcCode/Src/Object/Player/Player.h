@@ -40,6 +40,42 @@ public:
 	// 息切れ中か
 	bool IsTired(void) const { return isTired; }
 
+#pragma region UI用の取得関数
+
+	// HPの最大値
+	static constexpr int HP_MAX = 200;
+
+	// 現在のHP
+	int GetHp(void) const { return hp; }
+
+	// HPの最大値
+	int GetHpMax(void) const { return HP_MAX; }
+
+	// パラセールを開いて滑空しているか（空中の操作UIを出す判定に使う）
+	bool IsGliding(void) const { return GetState() == static_cast<int>(STATE::ParaseilMove) && isOpenParaseil; }
+
+	// 地上で待機・移動しているか（スカイライズの操作UIを出す判定に使う）
+	bool IsGroundFree(void) const
+	{
+		const int s = GetState();
+		return isGroundForUi && (s == static_cast<int>(STATE::Idle) || s == static_cast<int>(STATE::Move));
+	}
+
+	// スカイライズが使えるか
+	bool IsSkyRiseReady(void) const { return isOnSkill; }
+
+	// スカイライズのゲージの溜まり具合（0.0～1.0）
+	float GetSkyRiseChargeRate(void) const
+	{
+		const float rate = skillGage / 100.0f;
+		return (rate < 0.0f) ? 0.0f : (rate > 1.0f) ? 1.0f : rate;
+	}
+
+	// ストームのクールタイムの残り（1.0 = 使った直後、0.0 = 使える）
+	float GetStormCoolRate(void) const { return stormCoolTimer / STORM_COOL_TIME; }
+
+#pragma endregion
+
 	/// 上昇気流の問い合わせ関数をセットする
 	/// </summary>
 	/// <param name="query">座標を渡すと、その場所で受ける風の情報を返す関数</param>
@@ -364,6 +400,8 @@ private:
 	bool isOpenParaseil;
 
 	bool isTired;
+
+	bool isGroundForUi = false;
 
 	// 状態
 	STATE state;

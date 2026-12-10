@@ -57,6 +57,12 @@ public:
 	//座標渡し
 	void SetPlayerPos(const Vector3* pos) { playerPos = pos; }
 
+	// 現在のHP（UI用）
+	int GetHp(void) const { return hp; }
+
+	// 最大HP（UI用）
+	int GetMaxHp(void) const { return maxHp; }
+
 private:
 
 #pragma region 定数

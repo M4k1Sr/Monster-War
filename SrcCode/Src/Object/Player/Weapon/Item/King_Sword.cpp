@@ -52,14 +52,14 @@ void King_Sword::Load(void)
 
 #pragma region コライダーの生成(maybe不要)
 
-	AddCollider(
-		new CapsuleCollider(
-			COLLIDER_TAG::PlayerWeaponItem,
-			Vector3::Yonly(30.0f) * trans.scale,
-			Vector3::Yonly(-55.0f) * trans.scale,
-			10.0f * trans.scale.MaxElementF()
-		)
-	);
+	//AddCollider(
+	//	new CapsuleCollider(
+	//		COLLIDER_TAG::PlayerWeaponItem,
+	//		Vector3::Yonly(30.0f) * trans.scale,
+	//		Vector3::Yonly(-55.0f) * trans.scale,
+	//		10.0f * trans.scale.MaxElementF()
+	//	)
+	//);
 
 #pragma endregion
 
