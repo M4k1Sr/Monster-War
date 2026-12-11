@@ -69,9 +69,9 @@ private:
 
 	// ===== ボスの大きさ =====
 	// モデルのスケール（大きさを変えるときはここだけ変える）
-	static constexpr float BOSS_SCALE = 8.0f;
+	static constexpr float BOSS_SCALE = 7.0f;
 	// 下の「体の大きさに合わせる定数」を調整したときのスケール（ここは変えない）
-	static constexpr float TUNED_SCALE = 8.0f;
+	static constexpr float TUNED_SCALE = 7.0f;
 	// 大きさの倍率（体の大きさに関係する距離にだけ掛ける）
 	// ※ プレイヤーの飛ぶ高さやステージの広さに関係するもの（周回の広さ・竜巻など）には掛けない
 	static constexpr float SIZE_RATE = BOSS_SCALE / TUNED_SCALE;
