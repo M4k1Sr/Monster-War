@@ -7,6 +7,7 @@
 IceGeiraMoveState::IceGeiraMoveState(
 	float MOVE_SPEED,
 	float ARRIVE_RANGE,
+	float RISE_SPEED_RATE,
 	Vector3& pos,
 	const Vector3& moveTarget,
 	const MOVE_PATTERN& movePattern,
@@ -18,6 +19,7 @@ IceGeiraMoveState::IceGeiraMoveState(
 ) :
 	MOVE_SPEED(MOVE_SPEED),
 	ARRIVE_RANGE(ARRIVE_RANGE),
+	RISE_SPEED_RATE(RISE_SPEED_RATE),
 	pos(pos),
 	moveTarget(moveTarget),
 	movePattern(movePattern),
@@ -104,7 +106,7 @@ void IceGeiraMoveState::UpdateVertical(void)
 	dir = dir / len;
 
 	// 1フレームの移動量
-	const float step = MOVE_SPEED * 3.0f * getTimeScale();
+	const float step = MOVE_SPEED * RISE_SPEED_RATE * getTimeScale();
 
 	// ターゲット位置まで移動
 	if (len > step)

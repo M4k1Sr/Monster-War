@@ -52,7 +52,7 @@ private:
 	const float ARROW_TIP = 40.0f;
 
 	// まっすぐ飛ぶ距離
-	const float STRAIGHT_DIST = 1800.0f;
+	const float STRAIGHT_DIST = 2500.0f;
 
 #pragma endregion
 

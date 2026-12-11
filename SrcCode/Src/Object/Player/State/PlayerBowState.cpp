@@ -129,9 +129,9 @@ void PlayerBowState::Update(void)
 		const bool wasMax = chargeFrame >= CHARGE_MAX;
 		chargeFrame = (std::min)(chargeFrame + 1.0f, CHARGE_MAX);
 
-		// 溜めのエフェクト（引き切った瞬間は光らせる）
-		Effect::BowCharge(getBowPos(), chargeFrame / CHARGE_MAX);
-		if (!wasMax && chargeFrame >= CHARGE_MAX) { Effect::BowChargeMax(getBowPos()); }
+		//// 溜めのエフェクト（引き切った瞬間は光らせる）
+		//Effect::BowCharge(getBowPos(), chargeFrame / CHARGE_MAX);
+		//if (!wasMax && chargeFrame >= CHARGE_MAX) { Effect::BowChargeMax(getBowPos()); }
 
 		// 離したら発射
 		if (!isHold) { Shoot(); }

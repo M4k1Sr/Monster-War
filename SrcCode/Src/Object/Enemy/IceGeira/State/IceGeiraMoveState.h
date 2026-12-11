@@ -18,6 +18,7 @@ public:
 	IceGeiraMoveState(
 		float MOVE_SPEED,
 		float ARRIVE_RANGE,
+		float RISE_SPEED_RATE,
 
 		Vector3& pos,
 		const Vector3& moveTarget,
@@ -52,6 +53,9 @@ private:
 
 	// 到着したとみなす距離
 	const float ARRIVE_RANGE;
+
+	// 垂直移動（突き上げ）のときの速度倍率（MOVE_SPEED に掛ける）
+	const float RISE_SPEED_RATE;
 
 #pragma endregion
 
@@ -91,4 +95,5 @@ private:
 
 	// 目的地に着いたか（移動パターンによって判定する軸を変える）
 	bool IsArrive(void)const;
+
 };

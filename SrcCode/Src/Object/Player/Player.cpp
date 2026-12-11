@@ -313,7 +313,7 @@ void Player::Load(void)
 	AddState(
 		STATE::ParaseilMove,
 		new PlayerParaseilMoveState(
-			10.0f,
+			7.0f,
 			300.0f,
 			*paraseilMotionController,
 			footHeight, isGround, isOpenParaseil,stamina,
@@ -850,9 +850,9 @@ void Player::SubDraw(void)
 //		}
 //	}
 //
-	//DrawFormatString(300, 0, 0xffffff, "stamina %f", stamina);
+//	DrawFormatString(300, 0, 0xffffff, "stamina %f", stamina);
 //
-//	DrawFormatString(800, 150, 0xffffff, "posX:%.3f posY:%.3f posZ:%.3f", trans.pos.x, trans.pos.y, trans.pos.z);
+	DrawFormatString(800, 150, 0xffffff, "posX:%.3f posY:%.3f posZ:%.3f", trans.pos.x, trans.pos.y, trans.pos.z);
 //	//	const float global = TimeScale::Get();
 //	//	const float gPlayer = TimeScale::GetTimeScale(TimeScale::GROUP::Player);
 //	//	const float gEnemy = TimeScale::GetTimeScale(TimeScale::GROUP::Enemy);

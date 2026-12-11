@@ -216,6 +216,7 @@ void IceGeira::Load(void)
 		new IceGeiraMoveState(
 			MOVE_SPEED,
 			ARRIVE_RANGE,
+			RISE_SPEED_RATE,
 			trans.pos,
 			moveTarget,
 			movePattern,
@@ -231,8 +232,9 @@ void IceGeira::Load(void)
 	AddState(
 		STATE::Warp,
 		new IceGeiraWarpState(
-			WARP_DEPTH,
-			WARP_MIN_HEIGHT,
+			// 体の原点の深さ・最低の高さ（ホールより EMERGE_OFFSET 下。頭がホールの下から出てくるように）
+			WARP_DEPTH + EMERGE_OFFSET,
+			WARP_MIN_HEIGHT - EMERGE_OFFSET,
 			WARP_ENTER_FRAME,
 			VANISH_FRAME,
 			WARP_OMEN_FRAME,
@@ -429,6 +431,9 @@ void IceGeira::SubUpdate(void)
 
 	// エフェクト
 	UpdateEffects();
+
+	// ワープのデバッグ（いらなくなったらこの行を消す）
+	UpdateWarpDebug();
 }
 
 void IceGeira::UpdateEffects(void)
@@ -456,7 +461,7 @@ void IceGeira::UpdateEffects(void)
 
 	// ===== 突き上げの予兆：下のホールから上へ伸びる柱 =====
 	if (isOmen && warpPurpose == IceGeiraWarpState::WARP_PURPOSE::ToRise) {
-		Effect::RiseOmen(warpPos, riseTargetY, RISE_OMEN_RADIUS);
+		Effect::RiseOmen(exitHolePos, riseTargetY, RISE_OMEN_RADIUS);
 	}
 
 	// ===== 撃破・墜落 =====
@@ -476,6 +481,9 @@ Vector3 IceGeira::GetHeadPos(void) const
 
 void IceGeira::SubDraw(void)
 {
+	// ワープのデバッグ表示（F3で切り替え）
+	DrawWarpDebug();
+
 	//float minD, maxD;
 	//GetBoneDistRange(minD, maxD);
 	//DrawFormatString(1000, 40, 0xffffff, "cut:%d maxD:%.0f timer:%.0f", (int)warpCut, maxD, enterTimer);
@@ -694,8 +702,10 @@ void IceGeira::OpenExitHole(void)
 	if (warpPurpose == IceGeiraWarpState::WARP_PURPOSE::ToRise)
 	{
 		// 突き上げ：真下から上へ
+		// 頭が原点より前にあるので、ホールは原点の EMERGE_OFFSET 上に開く
+		// （原点に開くと、出てきた瞬間に頭がもうホールの上にはみ出ている）
 		exitDir = Vector3(0.0f, 1.0f, 0.0f);
-		exitHolePos = warpPos;
+		exitHolePos = warpPos + exitDir * EMERGE_OFFSET;
 	}
 	else
 	{
@@ -705,6 +715,8 @@ void IceGeira::OpenExitHole(void)
 	}
 
 	exitHole->Open(exitHolePos, exitDir, HOLE_OPEN_FRAME);
+
+	WarpDebugLog("EXIT_HOLE_OPEN");
 }
 
 Vector3 IceGeira::GetEmergeDir(void) const
@@ -850,6 +862,15 @@ void IceGeira::UpdateWarpCut(void)
 			// 上昇中：今度は上の入口ホールで切る（ホールより下を残す）
 			if (isRiseHole) { StartWarpCut(WARP_CUT::Enter, riseHolePos, Vector3(0.0f, -1.0f, 0.0f)); }
 			else { StopWarpCut(); }
+
+			// 横のホールから尻尾まで出きった：ここで初めて周回を始める
+			// （出きる前に向きを変えると、ホールに残った尻尾が何もないところで切れて見えるため）
+			if (isEmerging)
+			{
+				isEmerging = false;
+				WarpDebugLog("EMERGE_DONE");
+				StartPatrol();
+			}
 		}
 		return;
 	}
@@ -869,12 +890,17 @@ void IceGeira::UpdateWarpCut(void)
 	// 一番手前のボーンまでホールの向こうに入りきった（または保険のタイムアウト）
 	if (maxD < -HOLE_VANISH_MARGIN || enterTimer >= ENTER_TIMEOUT_FRAME) 
 	{
+		// 入りきる前にタイムアウトした（＝距離か時間の設定が足りていない）
+		if (maxD >= -HOLE_VANISH_MARGIN) { WarpDebugLog("!TIMEOUT_ENTER"); }
+
 		OnFullyEntered();
 	}
 }
 
 void IceGeira::OnFullyEntered(void)
 {
+	WarpDebugLog("FULLY_ENTERED");
+
 	// 切ったまま消えるのを待つ（ここでStopすると体が一瞬戻って見えるため）
 	warpCut = WARP_CUT::Entered;
 
@@ -1177,6 +1203,7 @@ void IceGeira::DebugSkipToPhase2(int hit)
 	// 周回・突き上げをやめて、定位置の後ろへワープ
 	isPatrolling = false;
 	isRising = false;
+	isEmerging = false;
 	currentPitch = 0.0f;
 	targetPitch = 0.0f;
 
@@ -1189,9 +1216,25 @@ void IceGeira::DebugSkipToPhase2(int hit)
 
 void IceGeira::OnMoveArrive(void)
 {
+	// 出てきている最中に、まっすぐ進む目的地に着いてしまった（保険）
+	// ※ 普通は UpdateWarpCut で出きって先に周回が始まる
+	if (isEmerging)
+	{
+		WarpDebugLog("!ARRIVE_BEFORE_EMERGE");
+
+		isEmerging = false;
+		exitHole->Close(HOLE_CLOSE_FRAME);
+		StopWarpCut();
+		StartPatrol();
+		return;
+	}
+
 	// 出きる前に着いてしまったら、残りは出したことにする（上昇中は除く）
 	if (warpCut == WARP_CUT::Exit && !isRising)
 	{
+		// 出きる前に着いた（＝尻尾が一瞬で出てくる。出現位置から目的地が近すぎる）
+		WarpDebugLog("!ARRIVE_BEFORE_EXIT");
+
 		exitHole->Close(HOLE_CLOSE_FRAME);
 		StopWarpCut();
 	}
@@ -1209,6 +1252,9 @@ void IceGeira::OnMoveArrive(void)
 	// 普通は到着より先に上の入口に入りきって OnFullyEntered が呼ばれる。ここは保険
 	if (isRising)
 	{
+		// 上の入口に入りきる前に上昇の目的地に着いた（RISE_OVERSHOOT が足りない）
+		WarpDebugLog("!ARRIVE_RISE_FALLBACK");
+
 		OnFullyEntered();
 		return;
 	}
@@ -1216,6 +1262,9 @@ void IceGeira::OnMoveArrive(void)
 	// 横のホールも同じく保険（奥に着いてしまったら入ったことにする）
 	if (warpCut == WARP_CUT::Enter)
 	{
+		// 横のホールに入りきる前に奥の目的地に着いた（HOLE_PASS_DISTANCE が足りない）
+		WarpDebugLog("!ARRIVE_ENTER_FALLBACK");
+
 		OnFullyEntered();
 		return;
 	}
@@ -1253,6 +1302,10 @@ void IceGeira::OnWarpEnd(void)
 		LookPitch(-DX_PI_F * 0.5f);
 		currentPitch = targetPitch;
 
+		// 向きをこのフレームのうちにモデルへ反映する
+		// （次のフレームまで待つと、1フレームだけ横向きの体が切り面の上にはみ出して見える）
+		UpdateRotation();
+
 		isRising = true;
 		isPatrolling = false;
 		movePattern = IceGeiraMoveState::MOVE_PATTERN::Vertical;
@@ -1281,6 +1334,7 @@ void IceGeira::OnWarpEnd(void)
 		// 最初から正面を向いた状態で出てくる
 		LookDir(TORNADO_FRONT);
 		currentYaw = targetYaw;
+		UpdateRotation();
 
 		nextStateAfterMove = isPhaseRoar ? STATE::Roar : STATE::Tornado;
 
@@ -1288,17 +1342,29 @@ void IceGeira::OnWarpEnd(void)
 		return;
 	}
 
-	// ルートは上昇の到着で作ってあるので、作り直さずに周回開始
-	StartPatrol();
+	// 周回へ戻る：すぐ周回を始めず、尻尾まで出きるまで出口の向きへまっすぐ進む
+	// （ルートは上昇の到着で作ってあるので、出きったら UpdateWarpCut から StartPatrol する）
+	isEmerging = true;
+	isPatrolling = false;
 
-	// 最初の目標の方を向いた状態で出てくる（ぐるっと回るのが見えないように）
-	LookDir(moveTarget - trans.pos);
+	movePattern = IceGeiraMoveState::MOVE_PATTERN::Horizontal;
+	moveTarget = trans.pos + exitDir * EMERGE_STRAIGHT_DISTANCE;
+
+	// 保険で目的地に着いたときに予約の State へ行かないように（OnMoveArrive で isEmerging を先に見る）
+	nextStateAfterMove = STATE::Move;
+
+	// 出口の向きを向いた状態で出てくる（ぐるっと回るのが見えないように）
+	LookDir(exitDir);
 	currentYaw = targetYaw;
+	UpdateRotation();
+
+	ChangeState(STATE::Move);
 }
 
 void IceGeira::OnReactEnd(void)
 {
 	isRising = false;
+	isEmerging = false;
 
 	currentPitch = 0.0f;
 	targetPitch = 0.0f;
@@ -1313,6 +1379,8 @@ void IceGeira::OnReactEnd(void)
 
 	// 下から出てくる途中で撃たれた場合、出口は閉じる
 	if (exitHole->IsActive()) { exitHole->Close(HOLE_CLOSE_FRAME); }
+
+	WarpDebugLog("REACT_END_HOLE");
 
 	// 入口を開いて、ホールの手前側だけ残して切る
 	enterHole->Open(holePos, holeFace, HOLE_OPEN_FRAME);
@@ -1343,3 +1411,240 @@ void IceGeira::OnReactEnd(void)
 
 	ChangeState(STATE::Move);
 }
+
+#pragma region ワープのデバッグ
+
+namespace
+{
+	// normal を向いた円を線で描く（ホールや切り面の確認用）
+	void DebugDrawRing(const Vector3& center, const Vector3& normal, float radius, unsigned int color)
+	{
+		// normal に垂直な2本の軸を作る
+		const Vector3 n = normal.Normalized();
+		const Vector3 ref = (std::abs(n.y) < 0.99f) ? Vector3(0.0f, 1.0f, 0.0f) : Vector3(1.0f, 0.0f, 0.0f);
+		const Vector3 u = n.Cross(ref).Normalized();
+		const Vector3 v = n.Cross(u);
+
+		constexpr int DIV = 32;
+		for (int i = 0; i < DIV; i++)
+		{
+			const float a0 = DX_TWO_PI_F * i / DIV;
+			const float a1 = DX_TWO_PI_F * (i + 1) / DIV;
+
+			const Vector3 p0 = center + (u * std::cos(a0) + v * std::sin(a0)) * radius;
+			const Vector3 p1 = center + (u * std::cos(a1) + v * std::sin(a1)) * radius;
+
+			DrawLine3D(p0.ToVECTOR(), p1.ToVECTOR(), color);
+		}
+	}
+}
+
+const char* IceGeira::DebugStateName(int state)
+{
+	switch ((STATE)state)
+	{
+	case STATE::Idle:		return "Idle";
+	case STATE::Move:		return "Move";
+	case STATE::Warp:		return "Warp";
+	case STATE::Roar:		return "Roar";
+	case STATE::Attack:		return "Attack";
+	case STATE::Tornado:	return "Tornado";
+	case STATE::React:		return "React";
+	case STATE::Die:		return "Die";
+	default:				return "None";
+	}
+}
+
+const char* IceGeira::DebugCutName(WARP_CUT cut)
+{
+	switch (cut)
+	{
+	case WARP_CUT::None:	return "None";
+	case WARP_CUT::Exit:	return "Exit";
+	case WARP_CUT::Enter:	return "Enter";
+	case WARP_CUT::Entered:	return "Entered";
+	}
+	return "?";
+}
+
+const char* IceGeira::DebugPurposeName(IceGeiraWarpState::WARP_PURPOSE purpose)
+{
+	switch (purpose)
+	{
+	case IceGeiraWarpState::WARP_PURPOSE::ToRise:	return "ToRise";
+	case IceGeiraWarpState::WARP_PURPOSE::ToPatrol:	return "ToPatrol";
+	}
+	return "?";
+}
+
+void IceGeira::WarpDebugLog(const char* event) const
+{
+	// Visual Studio の「出力」ウィンドウに出る（"!" で始まるものは保険の処理に入った＝要調整）
+	char buf[512];
+	sprintf_s(buf,
+		"[IceGeira f=%6d] %-22s state=%-7s cut=%-7s purpose=%-8s vis=%d omen=%d rise=%d riseHole=%d tornadoWarp=%d patrol=%d"
+		" pos=(%.0f,%.0f,%.0f) warp=(%.0f,%.0f,%.0f) target=(%.0f,%.0f,%.0f) riseY=%.0f\n",
+		debugFrame, event,
+		DebugStateName(GetState()), DebugCutName(warpCut), DebugPurposeName(warpPurpose),
+		isVisible, isOmen, isRising, isRiseHole, isTornadoWarp, isPatrolling,
+		trans.pos.x, trans.pos.y, trans.pos.z,
+		warpPos.x, warpPos.y, warpPos.z,
+		moveTarget.x, moveTarget.y, moveTarget.z,
+		riseTargetY
+	);
+	OutputDebugStringA(buf);
+}
+
+void IceGeira::UpdateWarpDebug(void)
+{
+	debugFrame++;
+
+	// F3を押した瞬間に表示を切り替える
+	const bool keyF3 = CheckHitKey(KEY_INPUT_F3) != 0;
+	if (keyF3 && !prevDebugKeyF3) { isWarpDebug = !isWarpDebug; }
+	prevDebugKeyF3 = keyF3;
+
+	// 何かが変わった瞬間だけログを出す（流れを時系列で追えるように）
+	const int nowState = GetState();
+	const int nowCut = (int)warpCut;
+
+	if (nowState != dbgPrevState)	{ WarpDebugLog("STATE"); }
+	if (nowCut != dbgPrevCut)		{ WarpDebugLog("CUT"); }
+	if (isVisible != dbgPrevVisible){ WarpDebugLog(isVisible ? "APPEAR" : "VANISH"); }
+	if (isOmen != dbgPrevOmen)		{ WarpDebugLog(isOmen ? "OMEN_START" : "OMEN_END"); }
+	if (isRising != dbgPrevRising)	{ WarpDebugLog(isRising ? "RISE_START" : "RISE_END"); }
+
+	dbgPrevState = nowState;
+	dbgPrevCut = nowCut;
+	dbgPrevVisible = isVisible;
+	dbgPrevOmen = isOmen;
+	dbgPrevRising = isRising;
+}
+
+void IceGeira::DrawWarpDebug(void)
+{
+	if (!isWarpDebug) { return; }
+
+	const unsigned int WHITE	= GetColor(255, 255, 255);
+	const unsigned int PURPLE	= GetColor(200, 0, 255);
+	const unsigned int CYAN		= GetColor(0, 220, 255);
+	const unsigned int ORANGE	= GetColor(255, 150, 0);
+	const unsigned int YELLOW	= GetColor(255, 255, 0);
+	const unsigned int RED		= GetColor(255, 40, 40);
+	const unsigned int GREEN	= GetColor(40, 255, 40);
+
+	// 体の中に埋まっても見えるように、Zバッファを使わずに描く
+	SetUseZBuffer3D(FALSE);
+	SetWriteZBuffer3D(FALSE);
+
+	// ----- 今の目的地（白） -----
+	DrawLine3D(trans.pos.ToVECTOR(), moveTarget.ToVECTOR(), WHITE);
+	DrawSphere3D(moveTarget.ToVECTOR(), 150.0f, 8, WHITE, WHITE, FALSE);
+	// 到着とみなす範囲
+	DebugDrawRing(moveTarget, Vector3(0.0f, 1.0f, 0.0f), ARRIVE_RANGE, WHITE);
+
+	// ----- ワープの出現位置（紫） -----
+	DrawSphere3D(warpPos.ToVECTOR(), 250.0f, 8, PURPLE, PURPLE, FALSE);
+
+	// ----- 出口ホール（水色）：輪と、出てくる向き -----
+	if (exitHole->IsActive())
+	{
+		DebugDrawRing(exitHolePos, exitDir, HOLE_RADIUS, CYAN);
+		DrawLine3D(exitHolePos.ToVECTOR(), (exitHolePos + exitDir * HOLE_RADIUS).ToVECTOR(), CYAN);
+	}
+
+	// ----- 入口ホール（オレンジ：被弾の横ホール／黄色：上昇の上ホール） -----
+	if (enterHole->IsActive())
+	{
+		const bool isRiseEnter = isRiseHole;
+		const Vector3 enterPos = isRiseEnter ? riseHolePos : holePos;
+		const unsigned int color = isRiseEnter ? YELLOW : ORANGE;
+
+		DebugDrawRing(enterPos, cutDir, HOLE_RADIUS, color);
+	}
+
+	// ----- 上昇の目標の高さ（黄色の輪） -----
+	if (warpPurpose == IceGeiraWarpState::WARP_PURPOSE::ToRise && (isOmen || isRising))
+	{
+		const Vector3 top(warpPos.x, riseTargetY, warpPos.z);
+		DebugDrawRing(top, Vector3(0.0f, 1.0f, 0.0f), 600.0f, YELLOW);
+		DrawLine3D(warpPos.ToVECTOR(), top.ToVECTOR(), YELLOW);
+	}
+
+	// ----- 切り面（赤い輪）と、残す側の向き（緑の線） -----
+	const bool isCutting = (warpCut != WARP_CUT::None);
+	if (isCutting)
+	{
+		DebugDrawRing(cutPos, cutDir, HOLE_RADIUS * 1.1f, RED);
+		DrawLine3D(cutPos.ToVECTOR(), (cutPos + cutDir * 1000.0f).ToVECTOR(), GREEN);
+	}
+
+	// ----- 背骨のボーン：切り面の残す側は緑、ホールの向こう側は赤（切っていないときは白） -----
+	for (int i = 0; i < BODY_BONE_NUM; i++)
+	{
+		if (bodyFrames[i] < 0) { continue; }
+
+		const Vector3 bone = MV1GetFramePosition(trans.model, bodyFrames[i]);
+
+		unsigned int color = WHITE;
+		if (isCutting) { color = ((bone - cutPos).Dot(cutDir) >= 0.0f) ? GREEN : RED; }
+
+		// 頭（0番）だけ大きく
+		DrawSphere3D(bone.ToVECTOR(), (i == 0) ? 120.0f : 60.0f, 6, color, color, TRUE);
+
+		if (i + 1 < BODY_BONE_NUM && bodyFrames[i + 1] >= 0)
+		{
+			const Vector3 next = MV1GetFramePosition(trans.model, bodyFrames[i + 1]);
+			DrawLine3D(bone.ToVECTOR(), next.ToVECTOR(), color);
+		}
+	}
+
+	// ※ このゲームの3D描画がZバッファを使う設定の前提で戻している
+	SetUseZBuffer3D(TRUE);
+	SetWriteZBuffer3D(TRUE);
+
+	// ----- 画面左上の文字 -----
+	int y = 100;
+	const int LINE = 18;
+
+	SetDrawBlendMode(DX_BLENDMODE_ALPHA, 160);
+	DrawBox(10, y - 5, 620, y + LINE * 10, GetColor(0, 0, 0), TRUE);
+	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
+
+	DrawFormatString(20, y, YELLOW, "[Warp Debug]  F3:ON/OFF  frame:%d", debugFrame); y += LINE;
+
+	DrawFormatString(20, y, WHITE, "state:%s  cut:%s  purpose:%s",
+		DebugStateName(GetState()), DebugCutName(warpCut), DebugPurposeName(warpPurpose)); y += LINE;
+
+	DrawFormatString(20, y, WHITE, "visible:%d omen:%d rising:%d riseHole:%d tornadoWarp:%d patrol:%d emerging:%d",
+		isVisible, isOmen, isRising, isRiseHole, isTornadoWarp, isPatrolling, isEmerging); y += LINE;
+
+	DrawFormatString(20, y, WHITE, "pos    (%.0f, %.0f, %.0f)", trans.pos.x, trans.pos.y, trans.pos.z); y += LINE;
+
+	const float dx = moveTarget.x - trans.pos.x;
+	const float dz = moveTarget.z - trans.pos.z;
+	DrawFormatString(20, y, WHITE, "target (%.0f, %.0f, %.0f)  distXZ:%.0f  distY:%.0f  arrive:%.0f",
+		moveTarget.x, moveTarget.y, moveTarget.z,
+		std::sqrt(dx * dx + dz * dz), moveTarget.y - trans.pos.y, ARRIVE_RANGE); y += LINE;
+
+	DrawFormatString(20, y, PURPLE, "warpPos(%.0f, %.0f, %.0f)  riseTargetY:%.0f",
+		warpPos.x, warpPos.y, warpPos.z, riseTargetY); y += LINE;
+
+	DrawFormatString(20, y, WHITE, "enterHole:%d  exitHole:%d",
+		enterHole->IsActive(), exitHole->IsActive()); y += LINE;
+
+	if (isCutting)
+	{
+		float minD = 0.0f;
+		float maxD = 0.0f;
+		GetBoneDistRange(minD, maxD);
+
+		// Exit：minD が enterMargin を超えたら出きり ／ Enter：maxD が -vanishMargin を下回ったら入りきり
+		DrawFormatString(20, y, RED, "boneDist min:%.0f max:%.0f  (exit>%.0f / enter<%.0f)",
+			minD, maxD, HOLE_ENTER_MARGIN, -HOLE_VANISH_MARGIN); y += LINE;
+
+		DrawFormatString(20, y, RED, "enterTimer:%.0f / %.0f", enterTimer, ENTER_TIMEOUT_FRAME); y += LINE;
+	}
+}
+
+#pragma endregion
