@@ -219,7 +219,7 @@ private:
 	const float HOLE_VANISH_MARGIN = 50.0f;
 
 	// ワープの「入った」判定の余裕（体の太さ＋境目のガタガタ分）
-	const float HOLE_ENTER_MARGIN = 250.0f;
+	const float HOLE_ENTER_MARGIN = 800.0f;
 	// 横のホールに入るとき、目的地をホールの奥どれだけにするか（到着より先に入りきるように遠め）
 	const float HOLE_PASS_DISTANCE = 5000.0f;
 	// 上昇の入口ホールを、上昇の目標の高さからどれだけ下に開くか

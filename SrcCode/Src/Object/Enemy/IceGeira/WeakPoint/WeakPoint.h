@@ -50,8 +50,8 @@ private:
 
 #pragma region 定数
 
-	// 同じ矢で連続ヒットしないための待ちフレーム
-	static constexpr float HIT_COOLDOWN_FRAME = 10.0f;
+	// 同じ矢を数えないためにその矢を無視するフレーム数
+	static constexpr int SAME_ARROW_IGNORE_FRAME = 30;
 
 	// 間に置くボーンの名前
 	const std::string FRAME_NAME_A;
@@ -101,8 +101,11 @@ private:
 	// 判定が有効か（ボスが見えているか）
 	bool isActive;
 
-	// 連続ヒット防止のカウント
-	float hitCooldown;
+	// 最後に当たった矢（同じ矢の連続ヒット防止）
+	const ActorBase* lastHitArrow;
+
+	// 最後に当たった矢を無視する残りフレーム（実フレーム）
+	int lastHitTimer;
 
 	// 当たり判定
 	SphereCollider* collider;

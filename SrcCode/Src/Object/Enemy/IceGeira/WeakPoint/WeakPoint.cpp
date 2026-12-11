@@ -29,7 +29,8 @@ WeakPoint::WeakPoint(
 	hp(maxHp),
 	isBroken(false),
 	isActive(true),
-	hitCooldown(0.0f),
+	lastHitArrow(nullptr),
+	lastHitTimer(0), 
 	collider(nullptr)
 {
 }
@@ -56,7 +57,8 @@ void WeakPoint::SubInit(void)
 	hp = MAX_HP;
 	isBroken = false;
 	isActive = true;
-	hitCooldown = 0.0f;
+	lastHitArrow = nullptr;
+	lastHitTimer = 0;
 
 	UpdateJudge();
 
@@ -66,8 +68,9 @@ void WeakPoint::SubInit(void)
 
 void WeakPoint::SubUpdate(void)
 {
-	// 連続ヒット防止のカウントを減らす（スロー中はゆっくり）
-	if (hitCooldown > 0.0f) { hitCooldown -= GetTimeScale(); }
+	// 同じ矢を無視する時間を減らす
+	if (lastHitTimer > 0) { lastHitTimer--; }
+	else { lastHitArrow = nullptr; }
 
 	// ボーンが見つからなければ動かさない
 	if (frameA < 0 || frameB < 0) { return; }
@@ -111,8 +114,10 @@ void WeakPoint::OnCollision(COLLIDER_TAG ownTag, const ColliderBase& other, cons
 	if (!IsHitThroughHole(other)) { return; }
 
 	// 同じ矢が数フレーム続けて当たっても1回分にする
-	if (hitCooldown > 0.0f) { return; }
-	hitCooldown = HIT_COOLDOWN_FRAME;
+	const ActorBase* arrow = other.GetActor();
+	if (arrow != nullptr && arrow == lastHitArrow && lastHitTimer > 0) { return; }
+	lastHitArrow = arrow;
+	lastHitTimer = SAME_ARROW_IGNORE_FRAME;
 
 	hp--;
 
@@ -145,7 +150,8 @@ void WeakPoint::Revive(void)
 {
 	hp = MAX_HP;
 	isBroken = false;
-	hitCooldown = 0.0f;
+	lastHitArrow = nullptr;
+	lastHitTimer = 0;
 	UpdateJudge();
 }
 
