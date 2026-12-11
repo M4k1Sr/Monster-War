@@ -351,7 +351,7 @@ void Player::Load(void)
 		STATE::SkyRise,
 		new PlayerSkyRiseState(
 			20.0f,
-			3000.0f,
+			1700.0f,
 			isOnSkill,
 			skillGage,
 			isCrouchHold,

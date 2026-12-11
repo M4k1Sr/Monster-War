@@ -93,10 +93,10 @@ void GameScene::SubPostLoad(void)
 	// •—‚ð‹N‚±‚·‚½‚ß‚Ì•—ŽÔ
 	const WindMillParam windMills[] = {
 
-		{Vector3{-2500.0f,-610.0f,-2200.0f},Vector3{},0.15f,10000.0f,1500.0f },
-		{Vector3{3100.0f,-610.0f,1700.0f},Vector3{},0.15f,10000.0f,1500.0f },
-		{Vector3{-2500.0f,-610.0f,1700.0f},Vector3{},0.15f,10000.0f,1500.0f },
-		{Vector3{3100.0f,-610.0f,-2200.0f},Vector3{},0.15f,10000.0f,1500.0f },
+		{Vector3{-2500.0f,-610.0f,-2200.0f},Vector3{},0.15f,20000.0f,3000.0f },
+		{Vector3{3100.0f,-610.0f,1700.0f},Vector3{},0.15f,20000.0f,3000.0f },
+		{Vector3{-2500.0f,-610.0f,1700.0f},Vector3{},0.15f,20000.0f,3000.0f },
+		{Vector3{3100.0f,-610.0f,-2200.0f},Vector3{},0.15f,20000.0f,3000.0f },
 	};
 
 	for (const auto& p : windMills) {

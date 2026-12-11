@@ -79,8 +79,8 @@ void IceGeira::Load(void)
 	// モデルの読み込み
 	trans.LoadModel("Enemy/IceGeira");
 
-	// モデルのスケール設定 
-	trans.scale = 3;
+	// モデルのスケール設定（大きさは IceGeira.h の BOSS_SCALE で変える）
+	trans.scale = BOSS_SCALE;
 
 	// モデルの中心点のズレの補正
 	trans.centerDiff = Vector3(0.0f, 0.0f, 0.0f) * trans.scale;
@@ -590,7 +590,7 @@ void IceGeira::UpdateRotation(void)
 	while (diff < -DX_PI_F) { diff += DX_TWO_PI_F; }
 
 	// 1フレームに回れる最大角度（移動量 ÷ 半径 で円を描く角速度になる）
-	const float maxTurn = (MOVE_SPEED / 300.0f) * GetTimeScale();
+	const float maxTurn = (MOVE_SPEED / TURN_RADIUS) * GetTimeScale();
 
 	// 差を最大角度までに制限して足す（一定の速さで回る）
 	if (diff > maxTurn) { diff = maxTurn; }

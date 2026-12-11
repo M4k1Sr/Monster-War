@@ -67,6 +67,15 @@ private:
 
 #pragma region 定数
 
+	// ===== ボスの大きさ =====
+	// モデルのスケール（大きさを変えるときはここだけ変える）
+	static constexpr float BOSS_SCALE = 7.0f;
+	// 下の「体の大きさに合わせる定数」を調整したときのスケール（ここは変えない）
+	static constexpr float TUNED_SCALE = 7.0f;
+	// 大きさの倍率（体の大きさに関係する距離にだけ掛ける）
+	// ※ プレイヤーの飛ぶ高さやステージの広さに関係するもの（周回の広さ・竜巻など）には掛けない
+	static constexpr float SIZE_RATE = BOSS_SCALE / TUNED_SCALE;
+
 	// 索敵範囲
 	const float SEARCH_RANGE = 6000.0f;
 
@@ -76,11 +85,14 @@ private:
 	// 移動速度
 	float MOVE_SPEED = 10.0f;
 	// 目的地に到着したとみなす距離
-	const float ARRIVE_RANGE = 100.0f;
+	// （曲がる半径が大きくなったので、小さいと目的地のまわりをぐるぐる回ってしまう）
+	const float ARRIVE_RANGE = 400.0f * SIZE_RATE;
+	// 曲がるときの半径（大きいほどゆったり曲がる。巨体がその場でくるっと回らないように）
+	const float TURN_RADIUS = 1000.0f * SIZE_RATE;
 
 	// 登場時の座標
-	const Vector3 SPAWN_POS = Vector3(0.0f, 1500.0f, -5000.0f);
-	const Vector3 ENTRY_POS = Vector3(0.0f, 1500.0f, -1500.0f);
+	const Vector3 SPAWN_POS = Vector3(0.0f, 3000.0f, -5000.0f);
+	const Vector3 ENTRY_POS = Vector3(0.0f, 3000.0f, -1500.0f);
 
 	// 周回ルート（長方形の4角）
 	static constexpr int PATROL_POINT_NUM = 8;
@@ -96,9 +108,10 @@ private:
 	const float PATROL_DISTANCE = 4500;
 
 	// プレイヤーのどれだけ下に出現するか
-	const float WARP_DEPTH = 1500.0f;
+	// （体が太くなった分、出てくるのが見えてから避けられる距離をとる）
+	const float WARP_DEPTH = 2500.0f * SIZE_RATE;
 	// 出現位置の最低の高さ
-	const float WARP_MIN_HEIGHT = -500.0f;
+	const float WARP_MIN_HEIGHT = -800.0f;
 	// ホールに入ってから消えるまで
 	const int WARP_ENTER_FRAME = 1;
 
@@ -133,20 +146,21 @@ private:
 	// 発射後の寿命
 	const float ICICLE_LIFE_FRAME = 200.0f;
 
-	// 生成位置
-	const float ICICLE_SPAWN_RADIUS = 900.0f;
-	const float ICICLE_SPAWN_HEIGHT = 500.0f;
-	const float ICICLE_SPAWN_HEIGHT_RAND = 200.0f;
+	// 生成位置（体の太さ（半径 約1050）より外・上に出して、体の中から生えないようにする）
+	const float ICICLE_SPAWN_RADIUS = 1500.0f * SIZE_RATE;
+	const float ICICLE_SPAWN_HEIGHT = 1600.0f * SIZE_RATE;
+	const float ICICLE_SPAWN_HEIGHT_RAND = 300.0f * SIZE_RATE;
 
 	// 氷柱のモデル
 	const char* ICICLE_MODEL_PATH = "Enemy/Icicle";
 
 	// 竜巻を発生させる定位置
-	const Vector3 TORNADO_POS = Vector3(0.0f, 1200.0f, 0.0f);
+	const Vector3 TORNADO_POS = Vector3(0.0f, 3000.0f, 0.0f);
 	// 竜巻を出すときに向く正面（初期位置と同じ向き）
 	const Vector3 TORNADO_FRONT = Vector3(0.0f, 0.0f, -1.0f);
 	// 定位置のどれだけ後ろ（+Z）にワープしてくるか
-	const float TORNADO_WARP_BACK = 4600.0f;
+	// （定位置に着く前に、尻尾までホールから出きる距離）
+	const float TORNADO_WARP_BACK = 6500.0f * SIZE_RATE;
 	// 竜巻の溜めの長さ
 	const int TORNADO_CHARGE_FRAME = 90;
 	// 竜巻の後隙の長さ
@@ -174,12 +188,13 @@ private:
 	// 被弾して縮んで消えるまでの時間
 	const float TORNADO_SHRINK_FRAME = 45.0f;
 
-	const float HOLE_DISTANCE = 2000.0f;
+	// 被弾したとき、頭の前のどれだけ先にワープホールを開くか
+	const float HOLE_DISTANCE = 2000.0f * SIZE_RATE;
 
 	const float PITCH_SPEED = Deg2Rad(6.0f);
 
 	// 上昇でプレイヤーの高さをどれだけ突き抜けるか
-	const float RISE_OVERSHOOT = 7000.0f;
+	const float RISE_OVERSHOOT = 7000.0f * SIZE_RATE;
 
 	// 弱点の数
 	static constexpr int WEAK_POINT_NUM = 3;
@@ -190,7 +205,7 @@ private:
 	// 撃破までの総ヒット数（3つ × 2ヒット × 2フェーズ = 12）
 	static constexpr int TOTAL_HIT = WEAK_POINT_NUM * WEAK_POINT_HP * PHASE_NUM;
 	// 弱点の当たり判定の半径（穴の大きさに合わせて調整）
-	const float WEAK_POINT_RADIUS = 120.0f;
+	const float WEAK_POINT_RADIUS = 450.0f * SIZE_RATE;
 
 	// 体の当たり判定に使う背骨（頭 → 尻尾の順）※名前は要確認
 	static constexpr int BODY_BONE_NUM = 12;
@@ -211,7 +226,7 @@ private:
 	};
 
 	// ワープホール
-	const float HOLE_RADIUS = 1800.0f;
+	const float HOLE_RADIUS = 1800.0f * SIZE_RATE;
 	const float HOLE_OPEN_FRAME = 30.0f;
 	const float HOLE_CLOSE_FRAME = 40.0f;
 
@@ -219,16 +234,19 @@ private:
 	const float HOLE_VANISH_MARGIN = 50.0f;
 
 	// ワープの「入った」判定の余裕（体の太さ＋境目のガタガタ分）
-	const float HOLE_ENTER_MARGIN = 800.0f;
+	const float HOLE_ENTER_MARGIN = 800.0f * SIZE_RATE;
 	// 横のホールに入るとき、目的地をホールの奥どれだけにするか（到着より先に入りきるように遠め）
-	const float HOLE_PASS_DISTANCE = 5000.0f;
+	// （体の長さ（約5000）より長くしないと、入りきる前に到着して尻尾が残る）
+	const float HOLE_PASS_DISTANCE = 7000.0f * SIZE_RATE;
 	// 上昇の入口ホールを、上昇の目標の高さからどれだけ下に開くか
-	const float RISE_HOLE_DOWN = 3000.0f;
+	const float RISE_HOLE_DOWN = 3000.0f * SIZE_RATE;
 	// 入りきれないときの保険（このフレーム数経ったら強制でワープ）
-	const float ENTER_TIMEOUT_FRAME = 900.0f;
+	// （体が長くなって入りきるのに時間がかかるので長め）
+	const float ENTER_TIMEOUT_FRAME = 1200.0f * SIZE_RATE;
 
 	// 横から出てくるとき、出現位置のどれだけ前にホールを開くか（頭の長さ＋余裕）
-	const float EMERGE_OFFSET = 200.0f;
+	// （頭が原点から約1050前にあるので、それより前に開かないと頭が最初からはみ出る）
+	const float EMERGE_OFFSET = 1200.0f * SIZE_RATE;
 
 #pragma endregion
 
@@ -565,8 +583,8 @@ private:
 	static constexpr int ROAR_WAVE_NUM = 3;
 	static constexpr float ROAR_WAVE_INTERVAL = 20.0f;
 
-	// 突き上げの予兆の柱の太さ
-	static constexpr float RISE_OMEN_RADIUS = 500.0f;
+	// 突き上げの予兆の柱の太さ（体の太さ（半径 約1050）より少し太く。細いと避けたつもりで当たる）
+	static constexpr float RISE_OMEN_RADIUS = 1100.0f * SIZE_RATE;
 
 	// 前のフレームの状態（状態が変わった瞬間を見つける用）
 	int fxPrevState = -1;
