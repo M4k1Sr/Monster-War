@@ -1,5 +1,6 @@
 #include "Player.h"
 
+#include <memory>
 
 #include "../../Application/Application.h"
 
@@ -22,6 +23,7 @@
 #include "../../Manager/TimeScale/TimeScale.h"
 
 #include "../../Scene/SceneManager.h"
+#include "../../Scene/GameOver/GameOverScene.h"
 
 #include "../Enemy/EnemyManager.h"
 
@@ -67,7 +69,8 @@ Player::Player()
 	king_Sword(nullptr),
 	paraseil(nullptr),
 	isTired(false),
-	reservedStamina(0.0f)
+	reservedStamina(0.0f),
+	isGameOverRequested(false)
 {
 	hp = HP_MAX;
 	invincibleFrame = 60.0f;
@@ -815,6 +818,11 @@ void Player::SubUpdate(void)
 	// 死亡判定
 	if (IsDead()) { OnDeath(); }
 
+	// デバッグ用
+	if (CheckHitKey(KEY_INPUT_9)) {
+		Damage(200);
+	}
+
 }
 
 void Player::SubDraw(void)
@@ -892,12 +900,17 @@ void Player::Damage(int damage) {
 
 void Player::OnDeath(void)
 {
-	if (isDie) { return; }
-	isDie = true;
+	// 死亡アニメが終わるまで待つ
+	if (!isFlyEnd) { return; }
 
-	EndJustDodgeSlow();
+	// 1回だけ呼ぶ
+	if (isGameOverRequested) { return; }
 
-	SceneManager::GetIns().ChangeSceneFade(SCENE_ID::GameOver);
+	// フェード中などで受け付けられないときは、次のフレームでもう一度試す
+	if (SceneManager::GetIns().IsTransition()) { return; }
+
+	SceneManager::GetIns().PushScene(std::make_unique<GameOverScene>());
+	isGameOverRequested = true;
 }
 
 bool Player::IsInvincible(void) const

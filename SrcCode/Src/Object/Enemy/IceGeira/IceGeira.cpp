@@ -874,7 +874,7 @@ void IceGeira::UpdateWarpCut(void)
 		}
 		return;
 	}
-
+	
 	// 頭がホールに近づいたら弱点を止める（半分入った状態で撃たれてReactに飛ばないように）
 	// ※ SetVisible(true) で出てきたときに戻る
 	if (minD < HOLE_ENTER_MARGIN)

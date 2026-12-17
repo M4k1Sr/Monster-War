@@ -406,6 +406,9 @@ private:
 	// 状態
 	STATE state;
 
+	// ゲームオーバー画面を呼んだか（2回呼ばないため）
+	bool isGameOverRequested;
+
 #pragma region ダメージ関係変数・関数
 
 	// ダメージを受けたか判定
